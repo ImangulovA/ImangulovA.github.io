@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/acct/acct.css" />
 <style>
   /* ===========================================================================
      NEOBRUTALISM design tokens — same family as the games it launches.
@@ -95,6 +96,7 @@
     color: var(--ink);
   }
   .themebtn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
   .intro {
     color: var(--muted);
@@ -292,12 +294,15 @@
         <h1>Daily Games<span class="dot">.</span></h1>
         <p class="today" id="today-label"></p>
       </div>
-      <button class="themebtn" id="theme" aria-label="Toggle theme">🌙</button>
+      <div class="top-actions">
+        <button class="themebtn" id="theme" aria-label="Toggle theme">🌙</button>
+        <div id="acct"></div>
+      </div>
     </header>
 
     <p class="intro">
       One fresh puzzle a day, lots of little games. Your results, streaks and
-      history live only in this browser — nothing is sent anywhere.
+      history live in this browser — nothing is sent anywhere unless you sign in.
     </p>
 
     <a class="navlink" href="./inspirations.html">→ Games by other people that inspire mine</a>
@@ -317,211 +322,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="/games-registry.js"></script>
+<script src="/acct/acct.js"></script>
 <script>
-  // =========================================================================
-  // Game registry. All three games are served under the SAME origin
-  // (imangulov.uk; imangulova.github.io during the move), so they share this browser's localStorage — this
-  // hub reads their per-day records directly. See each game's storage.js.
-  //   anchor  = calendar date of day index 0 ([year, monthIndex(0-11), day])
-  //   prefix  = localStorage key prefix; a day's key is `${prefix}${dayIndex}`
-  //   kind    = record shape:
-  //     'platform' (train-tracks, battleships):
-  //        { started, finished, elapsedMs, live, result:{ms,...} }
-  //     'rucatfish':
-  //        { i, results:[ 'win'|'half'|'lose'|null ], done, live }
-  // =========================================================================
-  const GAMES = [
-    {
-      id: 'krugozor-ru',
-      name: 'Кругозор',
-      tagline: 'Four short trivia puzzles a day: collect 6 orbs of 12. (Russian, prototype)',
-      icon: '🔮',
-      base: '/krugozor/',
-      anchor: [2026, 11, 4],
-      prefix: 'krugozor-ru_day',
-      kind: 'platform',
-      isNew: true,
-      shareTitle: 'Кругозор',
-      badge: '🔮'
-    },
-    {
-      id: 'worldplay-ru',
-      name: 'Куда летим?',
-      tagline: 'Find the mystery city by flying between cities and reading clues. (Russian)',
-      icon: '✈️',
-      base: '/destination_unknown/',
-      anchor: [2026, 11, 5],
-      prefix: 'worldplay-ru_day',
-      kind: 'platform',
-      isNew: true,
-      shareTitle: 'Куда летим?',
-      badge: '✈️'
-    },
-    {
-      id: 'acrostic-ru',
-      name: 'Акросстих',
-      tagline: 'Solve the clues, their first letters reveal a hidden fact. (Russian)',
-      icon: '📜',
-      base: '/acrosstikh/',
-      anchor: [2026, 11, 5],
-      prefix: 'acrostic-ru_day',
-      kind: 'platform',
-      isNew: true,
-      shareTitle: 'Акросстих',
-      badge: '📜'
-    },
-    {
-      id: 'train-tracks',
-      name: 'Train Tracks',
-      tagline: 'Draw one rail line from entrance to exit.',
-      icon: '🚆',
-      base: '/train-tracks/',
-      anchor: [2026, 6, 3],
-      prefix: 'train-tracks_day',
-      kind: 'platform',
-      shareTitle: 'Daily Train Tracks',
-      badge: '🚂'
-    },
-    {
-      id: 'battleships',
-      name: 'Battleships',
-      tagline: 'Find the hidden fleet from the row and column clues.',
-      icon: '🚢',
-      base: '/battleships/',
-      anchor: [2026, 6, 3],
-      prefix: 'battleships_day',
-      kind: 'platform',
-      shareTitle: 'Daily Battleships',
-      badge: '🚢'
-    },
-    {
-      id: 'rucatfish',
-      name: 'ru-catfishing',
-      tagline: 'Guess the Wikipedia article from its categories. (Russian)',
-      icon: '🎣',
-      base: '/ru-catfishing/',
-      anchor: [2026, 5, 4],
-      prefix: 'rucatfish_day',
-      kind: 'rucatfish',
-      shareTitle: 'Русский Catfishing'
-    },
-    {
-      id: 'anagram-daily',
-      name: 'Anagram Daily',
-      tagline: 'Two clues, two words — anagram their letters into a third.',
-      icon: '🔤',
-      base: '/anagram-daily/',
-      anchor: [2026, 6, 5],
-      prefix: 'anagram_day',
-      kind: 'anagram',
-      // Archive is an in-page modal (not a route): deep-link with #archive.
-      archivePath: '#archive',
-      shareTitle: 'Anagram Daily',
-      badge: '🔤'
-    },
-    {
-      id: 'ru-anagram-daily',
-      name: 'Анаграмма дня',
-      tagline: 'Two clues, two words — anagram their letters into a third. (Russian)',
-      icon: '🔡',
-      base: '/ru-anagram-daily/',
-      anchor: [2026, 6, 6],
-      prefix: 'ruanagram_day',
-      kind: 'anagram',
-      // Archive is an in-page modal (not a route): deep-link with #archive.
-      archivePath: '#archive',
-      shareTitle: 'Анаграмма дня',
-      badge: '🔡'
-    }
-  ];
+  const { GAMES, todayIndex, dateForDay, fmtTime, readDay, trimNum } = window.DailyGames; // /games-registry.js
+
 
   // Tier -> emoji, matching each game's own share line (game/index.js).
   const TIER_EMOJI = { beginner: '🟢', easy: '🟢', medium: '🟡', hard: '🟠', expert: '🔴' };
 
-  const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-  // Day index for `now` given a game's anchor (local-midnight, DST-safe) — the
-  // exact math each game's platform days.js uses.
-  function todayIndex(anchor, now = new Date()) {
-    const [y, m, d] = anchor;
-    const a0 = new Date(y, m, d).getTime();
-    const n0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    return Math.round((n0 - a0) / MS_PER_DAY);
-  }
-
-  function dateForDay(anchor, idx) {
-    const [y, m, d] = anchor;
-    return new Date(new Date(y, m, d).getTime() + idx * MS_PER_DAY);
-  }
-
-  function fmtTime(ms) {
-    if (!ms || ms < 0) return '';
-    const s = Math.round(ms / 1000);
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return m + ':' + String(r).padStart(2, '0');
-  }
-
-  // Normalise one saved day into { started, finished, live, detail } or null.
-  function readDay(game, idx) {
-    let raw;
-    try {
-      raw = localStorage.getItem(game.prefix + idx);
-    } catch (e) {
-      return null;
-    }
-    if (!raw) return null;
-    let o;
-    try {
-      o = JSON.parse(raw);
-    } catch (e) {
-      return null;
-    }
-    if (!o || typeof o !== 'object') return null;
-
-    if (game.kind === 'platform') {
-      const started = !!o.started;
-      if (!started) return null;
-      const ms = o.elapsedMs || (o.result && o.result.ms) || 0;
-      return {
-        started: true,
-        finished: !!o.finished,
-        live: o.live === true,
-        detail: o.finished ? fmtTime(ms) : ''
-      };
-    }
-
-    if (game.kind === 'anagram') {
-      if (!o.started) return null;
-      const score = o.result && typeof o.result.score === 'number' ? o.result.score : o.score;
-      return {
-        started: true,
-        finished: !!o.finished,
-        live: o.live === true,
-        detail: o.finished ? trimNum(score) + '/' + (o.maxScore || 20) : ''
-      };
-    }
-
-    // rucatfish
-    if (!Array.isArray(o.results)) return null;
-    const results = o.results;
-    const answered = results.filter((r) => r !== null).length;
-    if (answered === 0 && !o.done) return null;
-    const wins = results.filter((r) => r === 'win').length;
-    const halves = results.filter((r) => r === 'half').length;
-    const finished = !!o.done || answered === results.length;
-    const points = wins + halves * 0.5;
-    return {
-      started: true,
-      finished,
-      live: o.live === true,
-      detail: finished ? trimNum(points) + '/' + results.length : ''
-    };
-  }
-
-  function trimNum(n) {
-    return Number.isInteger(n) ? String(n) : n.toFixed(1);
-  }
 
   // Current streak = consecutive finished days counting back from today, with a
   // grace day so an unfinished today doesn't break yesterday's streak.
@@ -761,6 +570,18 @@
   })();
 
   render();
+
+  // Accounts: header button / initial; once signed in, pull every game's
+  // history from the account into localStorage (6.1 merge) and re-render, so
+  // streaks are right on a fresh device. No API on this host -> nothing shows.
+  Acct.mountHeader(document.getElementById('acct'));
+  Acct.me().then(function (m) {
+    if (!m) return;
+    Acct.pullAll(GAMES).then(function (r) {
+      if (r && r.changed) render();
+    });
+  });
+
   document.getElementById('share').addEventListener('click', doShare);
   // Re-read results when the tab regains focus (e.g. back from a game).
   window.addEventListener('focus', render);

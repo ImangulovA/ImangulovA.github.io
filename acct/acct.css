@@ -1,0 +1,116 @@
+/* Account widget (header «Войти» / initial + menu) and the shared sign-in box.
+   Uses the page's neobrutalism tokens (--border, --shadow-sm, --accent, ...),
+   same as the template's AccountButton.svelte. */
+.acct { position: relative; flex-shrink: 0; }
+.acct-signin,
+.acct-avatar {
+  border: var(--border);
+  background: var(--accent);
+  color: #111;
+  box-shadow: var(--shadow-sm);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: 700 14px var(--sans);
+  cursor: pointer;
+}
+.acct-avatar {
+  width: 38px; height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  font: 800 16px var(--sans);
+  text-transform: uppercase;
+}
+.acct-signin:active, .acct-avatar:active, .acct-primary:active, .acct-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.acct-sheet {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 50;
+  width: min(300px, calc(100vw - 32px));
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.acct-signin-box { display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
+.acct-sheet.acct-menu { width: min(240px, calc(100vw - 32px)); padding: 6px; gap: 0; }
+.acct-why { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.acct-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: var(--border);
+  background: var(--accent);
+  color: #111;
+  box-shadow: var(--shadow-sm);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: 800 15px var(--sans);
+  cursor: pointer;
+}
+.acct-g {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #111;
+  font: 800 12px var(--sans);
+}
+.acct-or { text-align: center; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.acct-signin-box form, .acct-sheet form { display: flex; flex-direction: column; gap: 8px; }
+.acct-signin-box input, .acct-sheet input {
+  border: var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: 500 15px var(--sans);
+  background: var(--surface-2);
+  color: var(--ink);
+  min-width: 0;
+}
+.acct input:focus, .acct-signin-box input:focus { outline: 3px solid var(--accent-2); outline-offset: 1px; }
+.acct-btn {
+  border: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: 700 14px var(--sans);
+  cursor: pointer;
+}
+.acct-ok, .acct-err { margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.acct-err { color: #e0404a; font-weight: 600; }
+.acct-who {
+  padding: 8px 10px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px dashed var(--muted);
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.acct-who strong { color: var(--ink); }
+.acct-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: 600 15px var(--sans);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.acct-item:hover, .acct-item:focus-visible { background: var(--accent); color: #111; outline: none; }
+/* phones: full-width sheet with a 16 px margin (top stays under the button) */
+@media (max-width: 480px) {
+  .acct-sheet, .acct-sheet.acct-menu { position: fixed; top: auto; left: 16px; right: 16px; width: auto; margin-top: 10px; }
+}

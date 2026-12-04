@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<!-- one-time move to imangulov.uk; no-op on any other host -->
+<script src="/migrate.js"></script>
+<script>
+  // RU by default, ?lang=en for English (the hub links here with it). Must run
+  // before /acct/acct.js, which reads <html lang>.
+  if (/[?&]lang=en(&|$)/.test(location.search)) document.documentElement.lang = 'en';
+  try {
+    if (localStorage.getItem('games_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Личный кабинет · Daily Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/acct/acct.css" />
+<style>
+  /* Same neobrutalism tokens as the hub (/index.html). */
+  :root {
+    --bg: #fdf6e3;
+    --surface: #ffffff;
+    --surface-2: #fff8de;
+    --ink: #111111;
+    --muted: #6b6b6b;
+    --accent: #fdc800;
+    --accent-2: #a855f7;
+    --good: #02b070;
+    --bad: #e0404a;
+    --none: #d9d4c4;
+    --line: #111111;
+    --border: 2px solid #111111;
+    --shadow: 5px 5px 0 #111111;
+    --shadow-sm: 3px 3px 0 #111111;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  [data-theme='dark'] {
+    --bg: #0a0e1a;
+    --surface: #151d30;
+    --surface-2: #1d2740;
+    --ink: #f3f4f6;
+    --muted: #9aa3b2;
+    --accent: #fdc800;
+    --accent-2: #c084fc;
+    --good: #02e2ac;
+    --bad: #f87171;
+    --none: #2b3552;
+    --line: #f3f4f6;
+    --border: 2px solid #f3f4f6;
+    --shadow: 5px 5px 0 rgba(243, 244, 246, 0.85);
+    --shadow-sm: 3px 3px 0 rgba(243, 244, 246, 0.85);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; }
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .title-block h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+  .title-block h1 .dot { color: var(--accent); }
+  .title-block .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; font-family: var(--mono); }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .themebtn {
+    border: var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .themebtn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .navlink {
+    display: inline-block;
+    margin: 14px 0 22px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent-2);
+  }
+  .navlink:hover { border-bottom-color: var(--ink); }
+  .grid { display: grid; gap: 18px; }
+  .card {
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
+  .card p { margin: 0 0 12px; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .banner {
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    background: var(--accent);
+    color: #111;
+    padding: 12px 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .banner.bad { background: var(--bad); color: #fff; border-color: #111; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    border: var(--border);
+    border-radius: 9px;
+    padding: 9px 16px;
+    font: 700 14px var(--sans);
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .btn.play { background: var(--accent); color: #111; border-color: #111; }
+  .btn.danger { background: var(--bad); color: #fff; border-color: #111; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  input.field {
+    border: var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: 500 15px var(--sans);
+    background: var(--surface-2);
+    color: var(--ink);
+    min-width: 0;
+  }
+  input.field:focus { outline: 3px solid var(--accent-2); outline-offset: 1px; }
+
+  .profile { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .bigavatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    background: var(--accent);
+    color: #111;
+    display: flex; align-items: center; justify-content: center;
+    font: 800 28px var(--sans);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .namebox { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 220px; }
+  .namebox input { flex: 1; min-width: 160px; }
+  .saved { font-family: var(--mono); font-size: 12px; color: var(--good); font-weight: 700; align-self: center; }
+
+  .list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+  .list li {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    border: var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: var(--surface-2);
+  }
+  .list li .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border: var(--border);
+    border-radius: 999px;
+    background: var(--good);
+    color: #04160f;
+    border-color: #04160f;
+  }
+  .prov { font-weight: 800; }
+  .linkform { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .linkform input { flex: 1; min-width: 180px; }
+
+  table.stats { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.stats th {
+    text-align: left;
+    font: 700 12px var(--mono);
+    color: var(--muted);
+    padding: 0 8px 8px;
+    border-bottom: var(--border);
+    white-space: nowrap;
+  }
+  table.stats td { padding: 10px 8px; border-bottom: 2px dashed var(--none); vertical-align: middle; }
+  table.stats td.num { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+  table.stats .gname { font-weight: 800; white-space: nowrap; }
+  table.stats .gname a { color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--accent-2); }
+  table.stats tr.total td { border-bottom: 0; border-top: var(--border); font-weight: 800; background: var(--surface-2); }
+  table.stats tr.idle td { color: var(--muted); }
+  .danger-zone { border-color: var(--bad); }
+  .delbox { display: flex; gap: 8px; flex-wrap: wrap; }
+  .delbox input { width: 160px; font-family: var(--mono); }
+  footer { margin-top: 34px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  footer a { color: var(--muted); text-decoration: underline; font-weight: 600; }
+  [hidden] { display: none !important; }
+  .acct-signin-box .acct-why { display: none; } /* the card text says it already */
+
+  @media (max-width: 560px) {
+    .title-block h1 { font-size: 25px; }
+    table.stats thead { display: none; }
+    table.stats, table.stats tbody, table.stats tr, table.stats td { display: block; width: 100%; }
+    table.stats tr { border: var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; background: var(--surface-2); }
+    table.stats tr.total { background: var(--accent); color: #111; }
+    table.stats tr.total td { background: none; border-top: 0; }
+    table.stats td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; }
+    table.stats td[data-label]::before { content: attr(data-label); font: 600 12px var(--mono); color: var(--muted); }
+    table.stats tr.total td[data-label]::before { color: #111; }
+    table.stats td.gname { font-size: 16px; padding-bottom: 6px; justify-content: flex-start; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <h1><span id="t-title">Личный кабинет</span><span class="dot">.</span></h1>
+        <p class="sub" id="t-sub">Daily Games</p>
+      </div>
+      <div class="top-actions">
+        <button class="themebtn" id="theme" aria-label="Тема">🌙</button>
+        <div id="acct"></div>
+      </div>
+    </header>
+
+    <a class="navlink" href="/" id="t-back">← Все игры</a>
+
+    <main class="grid">
+      <div class="banner bad" id="error" role="alert" hidden></div>
+      <div class="banner" id="notice" role="status" hidden></div>
+
+      <section class="card" id="loading"><p class="muted" id="t-loading">Загружаем…</p></section>
+
+      <section class="card" id="noapi" hidden>
+        <h2 id="t-noapi-h">Аккаунты здесь пока не работают</h2>
+        <p class="muted" id="t-noapi-p">Ваши результаты по-прежнему хранятся в этом браузере.</p>
+      </section>
+
+      <section class="card" id="out" hidden>
+        <h2 id="t-out-h">Войдите</h2>
+        <p class="muted" id="t-out-p"></p>
+        <div id="signin-box"></div>
+      </section>
+
+      <div class="grid" id="in" hidden>
+        <section class="card">
+          <div class="profile">
+            <div class="bigavatar" id="bigavatar"></div>
+            <form class="namebox" id="nameform">
+              <input class="field" id="name" maxlength="60" autocomplete="nickname" />
+              <button class="btn" type="submit" id="t-save">Сохранить</button>
+              <span class="saved" id="saved" hidden></span>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 id="t-stats-h">Мои игры</h2>
+          <table class="stats" id="stats"></table>
+          <p class="muted small" id="t-stats-note"></p>
+        </section>
+
+        <section class="card">
+          <h2 id="t-ids-h">Способы входа</h2>
+          <ul class="list" id="ids"></ul>
+          <div id="linkmore"></div>
+        </section>
+
+        <section class="card">
+          <h2 id="t-dev-h">Устройства</h2>
+          <ul class="list" id="sessions"></ul>
+          <div class="actions">
+            <button class="btn" id="logout"></button>
+            <button class="btn" id="logoutall"></button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 id="t-data-h">Мои данные</h2>
+          <p class="muted small" id="t-data-p"></p>
+          <div class="actions"><a class="btn" id="export" href="/api/export" download="games-account.json"></a></div>
+        </section>
+
+        <section class="card danger-zone">
+          <h2 id="t-del-h">Удалить аккаунт</h2>
+          <p class="muted small" id="t-del-p"></p>
+          <div class="delbox">
+            <input class="field" id="delconfirm" autocomplete="off" spellcheck="false" placeholder="DELETE" aria-label="DELETE" />
+            <button class="btn danger" id="delbtn" disabled></button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="t-foot">Данные игр хранятся в этом браузере и, если вы вошли, в вашем аккаунте.</footer>
+  </div>
+
+<script src="/games-registry.js"></script>
+<script src="/acct/acct.js"></script>
+<script type="module">
+  import { computeStreak } from '/acct/streak.js'; // byte-identical copy of platform/streak.js
+
+  const EN = Acct.lang === 'en';
+  const L = EN
+    ? {
+        title: 'My account',
+        back: '← All games',
+        loading: 'Loading…',
+        noapiH: 'Accounts are not available here yet',
+        noapiP: 'Your results are still kept in this browser.',
+        outH: 'Sign in',
+        outP: 'One sign-in keeps your history and streaks in every game and on every device. Without it everything still works, in this browser only.',
+        save: 'Save',
+        saved: 'saved',
+        statsH: 'My games',
+        cols: ['Game', 'Played', 'Finished', 'Streak', 'Best', 'Last played'],
+        total: 'Total',
+        never: '—',
+        statsNote: 'From your account and this browser. A streak day counts when the puzzle is finished on its date or the next day.',
+        idsH: 'Sign-in methods',
+        google: 'Google',
+        email: 'Email',
+        linkGoogle: 'Add Google sign-in',
+        linkEmail: 'Add email sign-in',
+        linkSent: 'Check your inbox and open the link to confirm:',
+        devH: 'Devices',
+        thisDev: 'this device',
+        lastSeen: 'last active',
+        revoke: 'Sign out',
+        logout: 'Sign out',
+        logoutAll: 'Sign out everywhere',
+        dataH: 'My data',
+        dataP: 'Everything we store about you: name, sign-in methods, devices and game history, as one JSON file.',
+        export: 'Download my data',
+        delH: 'Delete account',
+        delP: 'Deletes the account, sign-in methods, devices and the game history stored on the server. Results in this browser stay. Type DELETE to confirm.',
+        del: 'Delete account',
+        deleted: 'Account deleted. Results in this browser are still here.',
+        signedOut: 'You are signed out. Results in this browser stay.',
+        signedOutAll: 'Signed out on every device.',
+        foot: 'Game data lives in this browser and, when you are signed in, in your account.',
+        failed: 'Something went wrong. Try again.',
+        errors: {
+          link: 'This sign-in link has expired or was already used. Request a new one below: links work for 15 minutes.',
+          google: 'Could not sign in with Google. Please try again.',
+          identity_in_use: 'This sign-in already belongs to another account. Sign in with it to use that account, or delete that account first.',
+          other: 'Sign-in failed. Please try again.'
+        }
+      }
+    : {
+        title: 'Личный кабинет',
+        back: '← Все игры',
+        loading: 'Загружаем…',
+        noapiH: 'Аккаунты здесь пока не работают',
+        noapiP: 'Ваши результаты по-прежнему хранятся в этом браузере.',
+        outH: 'Войдите',
+        outP: 'Один вход, и история и серии будут во всех играх и на всех ваших устройствах. Без входа всё работает как раньше, но только в этом браузере.',
+        save: 'Сохранить',
+        saved: 'сохранено',
+        statsH: 'Мои игры',
+        cols: ['Игра', 'Сыграно', 'Завершено', 'Серия', 'Рекорд', 'Последняя игра'],
+        total: 'Всего',
+        never: '—',
+        statsNote: 'По данным аккаунта и этого браузера. День идёт в серию, если головоломка завершена в свой день или на следующий.',
+        idsH: 'Способы входа',
+        google: 'Google',
+        email: 'Почта',
+        linkGoogle: 'Привязать Google',
+        linkEmail: 'Привязать почту',
+        linkSent: 'Проверьте почту и откройте ссылку, чтобы подтвердить:',
+        devH: 'Устройства',
+        thisDev: 'это устройство',
+        lastSeen: 'был активен',
+        revoke: 'Выйти',
+        logout: 'Выйти',
+        logoutAll: 'Выйти везде',
+        dataH: 'Мои данные',
+        dataP: 'Всё, что хранится о вас: имя, способы входа, устройства и история игр, одним JSON-файлом.',
+        export: 'Скачать мои данные',
+        delH: 'Удалить аккаунт',
+        delP: 'Удалит аккаунт, способы входа, устройства и историю игр на сервере. Результаты в этом браузере останутся. Для подтверждения введите DELETE.',
+        del: 'Удалить аккаунт',
+        deleted: 'Аккаунт удалён. Результаты в этом браузере остались.',
+        signedOut: 'Вы вышли. Результаты в этом браузере остались.',
+        signedOutAll: 'Вы вышли на всех устройствах.',
+        foot: 'Данные игр хранятся в этом браузере и, если вы вошли, в вашем аккаунте.',
+        failed: 'Что-то пошло не так. Попробуйте ещё раз.',
+        errors: {
+          link: 'Ссылка для входа устарела или уже использована. Запросите новую ниже: ссылка действует 15 минут.',
+          google: 'Не получилось войти через Google. Попробуйте ещё раз.',
+          identity_in_use: 'Этот способ входа уже привязан к другому аккаунту. Войдите им, чтобы открыть тот аккаунт, или сначала удалите тот аккаунт.',
+          other: 'Не получилось войти. Попробуйте ещё раз.'
+        }
+      };
+
+  const $ = (id) => document.getElementById(id);
+  const { GAMES, todayIndex, dateForDay, normDay, accountId } = window.DailyGames;
+  const LOCALE = EN ? 'en-GB' : 'ru-RU';
+  const fmtDate = (d) => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // ---- static text ----
+  const txt = {
+    't-title': L.title, 't-back': L.back, 't-loading': L.loading, 't-noapi-h': L.noapiH, 't-noapi-p': L.noapiP,
+    't-out-h': L.outH, 't-out-p': L.outP, 't-save': L.save, 't-stats-h': L.statsH, 't-stats-note': L.statsNote,
+    't-ids-h': L.idsH, 't-dev-h': L.devH, logout: L.logout, logoutall: L.logoutAll, 't-data-h': L.dataH,
+    't-data-p': L.dataP, export: L.export, 't-del-h': L.delH, 't-del-p': L.delP, delbtn: L.del, 't-foot': L.foot
+  };
+  for (const [id, t] of Object.entries(txt)) $(id).textContent = t;
+  document.title = L.title + ' · Daily Games';
+  $('t-sub').textContent = fmtDate(new Date());
+  if (EN) $('t-back').href = '/';
+
+  // ---- theme (same key as the hub) ----
+  (function initTheme() {
+    const btn = $('theme');
+    const cur = () => document.documentElement.getAttribute('data-theme');
+    btn.textContent = cur() === 'dark' ? '☀️' : '🌙';
+    btn.addEventListener('click', () => {
+      const next = cur() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('games_theme', next); } catch (e) {}
+      btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+  })();
+
+  // ---- ?error=... from the sign-in redirects ----
+  (function readError() {
+    const q = new URLSearchParams(location.search);
+    const code = q.get('error');
+    if (!code) return;
+    $('error').textContent = L.errors[code] || L.errors.other;
+    $('error').hidden = false;
+    q.delete('error');
+    const rest = q.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  })();
+
+  function notice(msg) {
+    $('notice').textContent = msg;
+    $('notice').hidden = !msg;
+  }
+
+  // ---- stats per game (localStorage after the pull-all merge) ----
+  function gameStats(game) {
+    const re = new RegExp('^' + game.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-?\\d+)$');
+    const days = [];
+    let played = 0, finished = 0, last = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const m = (localStorage.key(i) || '').match(re);
+      if (!m) continue;
+      const idx = Number(m[1]);
+      let o;
+      try { o = JSON.parse(localStorage.getItem(localStorage.key(i))); } catch (e) { continue; }
+      const n = normDay(game, o);
+      if (!n || !n.started) continue;
+      played += 1;
+      const when = o.updatedAt || o.finishedAt || o.startedAt || dateForDay(game.anchor, idx).getTime();
+      if (when > last) last = when;
+      if (!n.finished) continue;
+      finished += 1;
+      // Same "finished on which local day" as the platform's stats.js doneDay().
+      const doneIdx = typeof o.finishedAt === 'number' ? todayIndex(game.anchor, new Date(o.finishedAt)) : n.live ? idx : null;
+      days.push({ idx, doneIdx });
+    }
+    const s = computeStreak(days, todayIndex(game.anchor));
+    return { played, finished, current: s.current, max: s.max, last };
+  }
+
+  function renderStats() {
+    const t = $('stats');
+    t.innerHTML = '';
+    const h = Acct.h;
+    t.appendChild(h('thead', {}, [h('tr', {}, L.cols.map((c) => h('th', { text: c })))]));
+    const body = h('tbody');
+    const tot = { played: 0, finished: 0, current: 0, max: 0, last: 0 };
+    const rows = GAMES.map((g) => ({ g, s: gameStats(g) }));
+    rows.sort((a, b) => b.s.last - a.s.last);
+    for (const { g, s } of rows) {
+      tot.played += s.played;
+      tot.finished += s.finished;
+      tot.current = Math.max(tot.current, s.current);
+      tot.max = Math.max(tot.max, s.max);
+      tot.last = Math.max(tot.last, s.last);
+      body.appendChild(
+        h('tr', { class: s.played ? '' : 'idle' }, [
+          h('td', { class: 'gname' }, [g.icon + ' ', h('a', { href: g.base, text: g.name })]),
+          h('td', { class: 'num', 'data-label': L.cols[1], text: String(s.played) }),
+          h('td', { class: 'num', 'data-label': L.cols[2], text: String(s.finished) }),
+          h('td', { class: 'num', 'data-label': L.cols[3], text: s.current ? '🔥 ' + s.current : '0' }),
+          h('td', { class: 'num', 'data-label': L.cols[4], text: String(s.max) }),
+          h('td', { 'data-label': L.cols[5], text: s.last ? fmtDate(new Date(s.last)) : L.never })
+        ])
+      );
+    }
+    body.appendChild(
+      h('tr', { class: 'total' }, [
+        h('td', { class: 'gname', text: L.total }),
+        h('td', { class: 'num', 'data-label': L.cols[1], text: String(tot.played) }),
+        h('td', { class: 'num', 'data-label': L.cols[2], text: String(tot.finished) }),
+        h('td', { class: 'num', 'data-label': L.cols[3], text: tot.current ? '🔥 ' + tot.current : '0' }),
+        h('td', { class: 'num', 'data-label': L.cols[4], text: String(tot.max) }),
+        h('td', { 'data-label': L.cols[5], text: tot.last ? fmtDate(new Date(tot.last)) : L.never })
+      ])
+    );
+    t.appendChild(body);
+  }
+
+  // ---- account sections ----
+  function uaLabel(ua) {
+    ua = ua || '';
+    const br = /YaBrowser/.test(ua) ? 'Яндекс Браузер' : /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox'
+      : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+      : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+    return [br, os].filter(Boolean).join(' · ') || ua.slice(0, 40) || '?';
+  }
+
+  const linkState = { status: '', to: '' };
+  function renderIn(m) {
+    const h = Acct.h;
+    $('bigavatar').textContent = m.user.initial || '?';
+    const nameEl = $('name');
+    if (document.activeElement !== nameEl) nameEl.value = m.user.name || '';
+
+    const ids = $('ids');
+    ids.innerHTML = '';
+    for (const i of m.identities || []) {
+      ids.appendChild(
+        h('li', {}, [
+          h('span', { class: 'prov', text: i.provider === 'google' ? L.google : i.provider === 'email' ? L.email : i.provider }),
+          h('span', { class: 'grow muted', text: i.email || '' })
+        ])
+      );
+    }
+    const more = $('linkmore');
+    more.innerHTML = '';
+    const has = (p) => (m.identities || []).some((i) => i.provider === p);
+    const actions = h('div', { class: 'actions' });
+    if (!has('google')) actions.appendChild(h('button', { class: 'btn', text: L.linkGoogle, onclick: () => Acct.signInGoogle(true) }));
+    more.appendChild(actions);
+    if (!has('email')) {
+      if (linkState.status === 'sent') {
+        more.appendChild(h('p', { class: 'small' }, [L.linkSent + ' ', h('strong', { text: linkState.to })]));
+      } else {
+        const input = h('input', { class: 'field', type: 'email', autocomplete: 'email', placeholder: EN ? 'you@example.com' : 'вы@example.com', 'aria-label': 'email' });
+        more.appendChild(
+          h('form', {
+            class: 'linkform',
+            onsubmit: async (e) => {
+              e.preventDefault();
+              const v = input.value.trim();
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return input.focus();
+              const ok = await Acct.signInEmail(v, true);
+              linkState.status = ok ? 'sent' : '';
+              linkState.to = v;
+              if (!ok) notice(L.failed);
+              renderIn(m);
+            }
+          }, [input, h('button', { class: 'btn', type: 'submit', text: L.linkEmail })])
+        );
+      }
+    }
+
+    const ses = $('sessions');
+    ses.innerHTML = '';
+    const list = [...(m.sessions || [])].sort((a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || b.lastSeen - a.lastSeen);
+    for (const s of list) {
+      ses.appendChild(
+        h('li', {}, [
+          h('span', { class: 'grow' }, [
+            h('strong', { text: uaLabel(s.userAgent) }),
+            h('span', { class: 'muted small', text: ' · ' + L.lastSeen + ' ' + (s.lastSeen ? fmtDate(new Date(s.lastSeen)) : '?') })
+          ]),
+          s.current
+            ? h('span', { class: 'tag', text: L.thisDev })
+            : h('button', {
+                class: 'btn sm',
+                text: L.revoke,
+                onclick: async () => {
+                  const r = await Acct.call('/sessions/revoke', { method: 'POST', body: { id: s.id } }).catch(() => null);
+                  if (!r || !r.ok) return notice(L.failed);
+                  load();
+                }
+              })
+        ])
+      );
+    }
+  }
+
+  function show(which) {
+    for (const id of ['loading', 'noapi', 'out', 'in']) $(id).hidden = id !== which;
+  }
+
+  const signinState = {};
+  function renderOut() {
+    const box = $('signin-box');
+    box.innerHTML = '';
+    box.appendChild(Acct.signInSheet(signinState, renderOut, true));
+  }
+
+  async function load() {
+    const m = await Acct.me();
+    if (Acct.state.available === false) return show('noapi');
+    if (!m) {
+      if (Acct.state.available !== true) return show('noapi'); // offline / unknown
+      renderOut();
+      return show('out');
+    }
+    renderIn(m);
+    renderStats(); // local first, then again after the account's history lands
+    show('in');
+    const r = await Acct.pullAll(GAMES);
+    if (r) renderStats();
+  }
+
+  // ---- actions ----
+  $('nameform').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('name').value.trim();
+    if (!name) return;
+    const r = await Acct.call('/me', { method: 'POST', body: { name } }).catch(() => null);
+    if (!r || !r.ok) return notice(L.failed);
+    $('saved').textContent = '✓ ' + L.saved;
+    $('saved').hidden = false;
+    setTimeout(() => ($('saved').hidden = true), 2000);
+    load();
+  });
+  $('logout').addEventListener('click', async () => {
+    await Acct.signOut(false);
+    notice(L.signedOut);
+    load();
+  });
+  $('logoutall').addEventListener('click', async () => {
+    await Acct.signOut(true);
+    notice(L.signedOutAll);
+    load();
+  });
+  $('delconfirm').addEventListener('input', (e) => {
+    $('delbtn').disabled = e.target.value.trim() !== 'DELETE';
+  });
+  $('delbtn').addEventListener('click', async () => {
+    if ($('delconfirm').value.trim() !== 'DELETE') return;
+    const r = await Acct.call('/delete-account', { method: 'POST', body: { confirm: 'DELETE' } }).catch(() => null);
+    if (!r || !r.ok) return notice(L.failed);
+    await Acct.signOut(false); // clears the local cache; the session is already gone
+    $('delconfirm').value = '';
+    $('delbtn').disabled = true;
+    notice(L.deleted);
+    load();
+  });
+
+  Acct.mountHeader($('acct'));
+  Acct.onChange((u, available) => {
+    // header «Выйти» on this page: switch the page to the signed-out view
+    if (!u && !$('in').hidden) load();
+  });
+  load();
+</script>
+</body>
+</html>
