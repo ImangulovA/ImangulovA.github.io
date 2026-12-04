@@ -118,7 +118,7 @@
 
   function call(path, opts) {
     opts = opts || {};
-    var init = { method: opts.method || 'GET', credentials: 'same-origin' };
+    var init = { method: opts.method || 'GET', credentials: 'same-origin', cache: 'no-store' };
     if (init.method !== 'GET') {
       init.headers = { 'Content-Type': 'application/json', 'X-Acct': '1' };
       init.body = JSON.stringify(opts.body || {});
