@@ -1,2 +1,3 @@
 acct/merge.js text eol=lf
 acct/streak.js text eol=lf
+*.pdf binary
