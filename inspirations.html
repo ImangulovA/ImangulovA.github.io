@@ -121,79 +121,66 @@
   .tagbtn:active { transform: translate(2px, 2px); box-shadow: none; }
   .tagbtn[aria-pressed='true'] { background: var(--accent); }
 
-  /* --- cards ------------------------------------------------------------ */
-  .grid { display: grid; gap: 18px; }
+  /* --- cards: mini screenshot(s) left, link + 2-3 lines right --------- */
+  .grid { display: grid; gap: 14px; }
 
   .card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
     background: var(--surface);
     border: var(--border);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
-  }
-  .card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--line); }
-
-  .shot {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: top center;
-    border-bottom: var(--border);
-    background: var(--surface-2);
-    cursor: zoom-in;
-  }
-  .shot-missing {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 78px;
-    border-bottom: var(--border);
-    background: repeating-linear-gradient(
-      45deg, var(--surface-2), var(--surface-2) 10px, var(--surface) 10px, var(--surface) 20px
-    );
-    color: var(--muted);
-    font-family: var(--mono);
-    font-size: 12px;
-    text-align: center;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
     padding: 12px;
   }
 
-  .card-body { padding: 16px 18px 18px; }
+  .thumbs { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .shot {
+    display: block;
+    width: 132px;
+    height: 92px;
+    object-fit: cover;
+    object-position: top center;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    cursor: zoom-in;
+  }
+  .thumbs.two .shot { height: 64px; }
 
-  .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
-  .card-head h2 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -0.3px; }
+  .card-body { min-width: 0; flex: 1; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card-head h2 { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.2px; }
   .card-head h2 a { color: var(--ink); text-decoration: none; border-bottom: 3px solid var(--accent); }
   .card-head h2 a:hover { border-bottom-color: var(--accent-2); }
-  .author { color: var(--muted); font-size: 13px; }
+  .author { color: var(--muted); font-size: 12px; font-family: var(--mono); }
 
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .desc { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+  .mine {
+    display: inline-block;
+    margin: 8px 0 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    border: 2px solid var(--accent-2);
+    border-radius: 999px;
+    padding: 1px 9px;
+  }
+  .mine:hover { background: var(--accent-2); color: #fff; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
   .tag {
     border: 2px solid var(--none);
     border-radius: 999px;
-    padding: 2px 9px;
+    padding: 1px 8px;
     font-size: 11px;
     font-weight: 700;
     font-family: var(--mono);
     color: var(--muted);
   }
-
-  .block { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
-  .block .label {
-    display: block;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .block.why { border-left: 4px solid var(--accent-2); padding-left: 10px; }
-
-  .meta { margin: 14px 0 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
   .empty { color: var(--muted); font-size: 14px; font-family: var(--mono); padding: 24px 0; }
 
@@ -229,6 +216,9 @@
 
   @media (max-width: 480px) {
     .title-block h1 { font-size: 24px; }
+    .shot { width: 96px; height: 72px; }
+    .thumbs.two .shot { height: 52px; }
+    .desc { font-size: 13px; }
   }
 </style>
 </head>
@@ -263,33 +253,140 @@
 
 <script>
   // =========================================================================
-  // The list. One object per game — add new ones at the TOP of this array.
+  // The list. One object per game — order here = order on the page.
   //
   //   title  — as its authors spell it
   //   author — who made it; a link to the author is worth more than the game
   //   url    — where to play (no ?utm_ — this is a recommendation, not an ad)
-  //   shot   — path to a screenshot, or null while it is still missing
-  //            (screenshots live in docs/ — filename is up to you)
+  //   shots  — 1-2 mini screenshots (inspirations/*.jpg, ~440px wide)
+  //   mine   — optional { name, href }: my game this one inspired
   //   tags   — free-form; they build the filter bar automatically
-  //   how    — WHAT YOU DO THERE, in one or two sentences  { ru, en }
-  //   why    — why it is on this page, personal              { ru, en }
-  //   added  — YYYY-MM-DD, when it landed here
+  //   desc   — 2-3 lines: what you do there                { ru, en }
   //
-  // Only shot may be null. Everything else should be filled in both languages;
+  // shots may be empty. Everything else should be filled in both languages;
   // a missing language falls back to the other one rather than showing blank.
   // =========================================================================
   const PICKS = [
-    // {
-    //   title: 'Knotwords',
-    //   author: 'Zach Gage & Jack Schlesinger',
-    //   url: 'https://knotwords.com',
-    //   shot: 'docs/knotwords.png',   // or null while the screenshot is missing
-    //   tags: ['daily', 'words', 'logic'],
-    //   how: { ru: 'что там делать', en: 'what you do there' },
-    //   why: { ru: 'почему здесь', en: 'why it is here' },
-    //   added: '2026-09-04'
-    // },
+    {
+      title: 'Салатик', author: 'Interoves', url: 'https://interoves.com/salad/',
+      shots: ['inspirations/interoves-salad.jpg'], tags: ['interoves', 'words'],
+      desc: {
+        ru: 'Сетка 4×4 из букв и список слов одной темы. Слова собираются дорожками по соседним клеткам (и по диагонали), каждую клетку — один раз на слово.',
+        en: 'A 4×4 letter grid and a list of words on one theme. Trace each word through neighbouring cells, diagonals included, using a cell once per word.'
+      }
+    },
+    {
+      title: 'Лесенка', author: 'Interoves', url: 'https://interoves.com/ladder/',
+      shots: ['inspirations/interoves-ladder.jpg'], tags: ['interoves', 'words'],
+      desc: {
+        ru: 'Цепочка слов от первого к последнему. Подсказки связывают соседние слова, но даны вперемешку — сначала надо понять, какая к какому шагу.',
+        en: 'A chain of words from the first to the last. Each clue links two neighbours, but the clues come shuffled, so first work out which step they belong to.'
+      }
+    },
+    {
+      title: 'Алфавитка', author: 'Interoves', url: 'https://interoves.com/alphabetty/',
+      shots: ['inspirations/interoves-alphabetty.jpg'], tags: ['interoves', 'words'],
+      desc: {
+        ru: 'Загадано существительное. Вводишь любое слово — и узнаёшь, стоит ли ответ в алфавите до или после него. Диапазон сужается, пока не угадаешь.',
+        en: 'A hidden Russian noun. Type any word and learn whether the answer comes before or after it in the alphabet; narrow the range until you hit it.'
+      }
+    },
+    {
+      title: 'New Year Advent Puzzle Hunt', author: 'Interoves', url: 'https://interoves.com/advent/',
+      shots: ['inspirations/interoves-advent.jpg'], tags: ['interoves', 'puzzlehunt'],
+      desc: {
+        ru: 'Пазлхант-адвент на английском: с 1 по 25 декабря по пазлу в день. Инструкций нет — надо самому понять, как устроена задача; ответ — слово или фраза, часть пазлов — метапазлы.',
+        en: 'An advent puzzle hunt in English, one puzzle a day from 1 to 25 December. No instructions: figuring out the rules is the puzzle. Each answer is a word or phrase, and some days are metapuzzles.'
+      }
+    },
+    {
+      title: 'Acrostic', author: 'Sporcle', url: 'https://www.sporcle.com/acrostic/',
+      shots: ['inspirations/sporcle-acrostic-1.jpg', 'inspirations/sporcle-acrostic-2.jpg'],
+      tags: ['sporcle', 'words'],
+      mine: { name: 'Акросстих', href: '/acrosstikh/' },
+      desc: {
+        ru: 'Отгадываешь короткие подсказки, буквы ответов разлетаются по сетке и складываются в скрытый факт. Первые буквы ответов дают ещё одну подсказку.',
+        en: 'Solve short clues; their letters fill a grid that spells out a hidden fact, and the first letters of the answers form one more clue.'
+      }
+    },
+    {
+      title: 'WorldPlay', author: 'Sporcle', url: 'https://www.sporcle.com/worldplay/',
+      shots: ['inspirations/sporcle-worldplay-1.jpg', 'inspirations/sporcle-worldplay-2.jpg'],
+      tags: ['sporcle', 'geography'],
+      mine: { name: 'Куда летим?', href: '/destination_unknown/' },
+      desc: {
+        ru: 'Географическое путешествие: стартуешь в городе и «летаешь» по городам и странам. Каждый перелёт приносит подсказку о конечной точке маршрута.',
+        en: 'A geography trip: start in one city and fly to cities and countries; every flight gives you another clue about the final destination.'
+      }
+    },
+    {
+      title: 'Steps', author: 'Sporcle', url: 'https://www.sporcle.com/steps/',
+      shots: ['inspirations/sporcle-steps.jpg'], tags: ['sporcle', 'words'],
+      desc: {
+        ru: 'Словесная лесенка без подсказок: меняешь слово шаг за шагом, и по пройденным ступенькам проступает тема дня.',
+        en: 'A hintless word ladder: change the word step by step, and the rungs you walk reveal the day\'s theme.'
+      }
+    },
+    {
+      title: 'Daily Orbs', author: 'dailyorbs.com', url: 'https://dailyorbs.com/',
+      shots: ['inspirations/dailyorbs.jpg'], tags: ['trivia'],
+      mine: { name: 'Кругозор', href: '/krugozor/' },
+      desc: {
+        ru: 'Четыре тривиа-пазла в день на разные темы: сопоставить пары, разложить по двум группам, угадать слово. В каждом три орба и три сердца — ошибка стоит сердца.',
+        en: 'Four trivia puzzles a day on different topics: match pairs, sort into two groups, guess a word. Each has three orbs and three hearts, and a mistake costs a heart.'
+      }
+    },
+    {
+      title: 'Catfishing', author: 'catfishing.net', url: 'https://catfishing.net/',
+      shots: ['inspirations/catfishing.jpg'], tags: ['trivia', 'wikipedia'],
+      mine: { name: 'ru-catfishing', href: '/ru-catfishing/' },
+      desc: {
+        ru: 'Угадай статью Википедии по её категориям. Десять статей в день — люди, места и вещи; отличная проверка кругозора и повод открыть что-то новое.',
+        en: 'Guess the Wikipedia article from its categories. Ten a day — people, places and things; a real test of general knowledge and a source of new rabbit holes.'
+      }
+    },
+    {
+      title: 'Clues by Sam', author: 'cluesbysam.com', url: 'https://cluesbysam.com/',
+      shots: ['inspirations/cluesbysam.jpg'], tags: ['logic'],
+      desc: {
+        ru: 'Логическая головоломка: двадцать персонажей в сетке, каждый — преступник или невиновный. Открываешь карточки только по точным выводам, и каждая даёт новую улику.',
+        en: 'A logic puzzle: twenty people in a grid, each either criminal or innocent. Reveal a card only when you can prove it, and every card gives a new clue.'
+      }
+    },
+    {
+      title: 'Kinda Hard Golf', author: 'kindahardgolf.com', url: 'https://kindahardgolf.com/',
+      shots: ['inspirations/kindahardgolf.jpg'], tags: ['skill'],
+      desc: {
+        ru: 'Каждый день новая лунка: тянешь мяч, целишься, отпускаешь — и пытаешься забраться наверх за наименьшее число ударов. Просто, но действительно «kinda hard».',
+        en: 'A new hole every day: drag the ball, aim, release, and try to reach the top in as few strokes as possible. Simple, and genuinely kinda hard.'
+      }
+    },
+    {
+      title: 'Wordle', author: 'The New York Times', url: 'https://www.nytimes.com/games/wordle/',
+      shots: ['inspirations/wordle.jpg'], tags: ['nyt', 'words'],
+      desc: {
+        ru: 'Шесть попыток угадать слово из пяти букв; цвета подсказывают, какие буквы есть и где они стоят. Игра, с которой началась мода на «одну задачу в день».',
+        en: 'Six tries to guess a five-letter word; colours tell you which letters are in it and where. The game that started the one-puzzle-a-day wave.'
+      }
+    },
+    {
+      title: 'The Midi', author: 'The New York Times', url: 'https://www.nytimes.com/crosswords/game/midi',
+      shots: ['inspirations/midi.jpg'], tags: ['nyt', 'crossword'],
+      desc: {
+        ru: 'Кроссворд среднего размера — между крошечным Mini и большим ежедневным. Больше простора, чем в Mini, но решается за одну чашку кофе.',
+        en: 'A midsize crossword, between the tiny Mini and the full daily. More room than the Mini, still done over one coffee.'
+      }
+    },
+    {
+      title: 'Connections', author: 'The New York Times', url: 'https://www.nytimes.com/games/connections',
+      shots: ['inspirations/connections.jpg'], tags: ['nyt', 'words'],
+      desc: {
+        ru: 'Шестнадцать слов надо разбить на четыре группы по четыре. Связи бывают коварными, а слова-ловушки подходят сразу в несколько групп; ошибок — максимум четыре.',
+        en: 'Split sixteen words into four groups of four. The links can be sneaky and red herrings fit several groups; you get four mistakes.'
+      }
+    }
   ];
+
 
   // -------------------------------------------------------------------------
   // UI strings
@@ -306,7 +403,7 @@
       how: 'what you do there',
       why: 'why it is here',
       added: 'added',
-      noshot: 'screenshot coming',
+      mine: '→ my take:',
       empty: 'Nothing with this tag yet.',
       blank: 'The list is still empty — first entry coming soon.',
       made: 'Made by',
@@ -323,7 +420,7 @@
       how: 'что там делать',
       why: 'почему здесь',
       added: 'добавлено',
-      noshot: 'скриншот будет',
+      mine: '→ мой вариант:',
       empty: 'С таким тегом пока ничего нет.',
       blank: 'Список пока пуст — первая запись скоро будет.',
       made: 'Сделал',
@@ -396,24 +493,25 @@
     list.forEach((p) => {
       const card = document.createElement('article');
       card.className = 'card';
+      const shots = p.shots || [];
       card.innerHTML =
-        (p.shot
-          ? '<img class="shot" loading="lazy" src="' + esc(p.shot) + '" alt="' + esc(p.title) + '" />'
-          : '<div class="shot-missing">' + esc(ui.noshot) + '</div>') +
+        (shots.length
+          ? '<div class="thumbs' + (shots.length > 1 ? ' two' : '') + '">' +
+              shots.map((src) =>
+                '<img class="shot" loading="lazy" src="' + esc(src) + '" alt="' + esc(p.title) + '" />'
+              ).join('') +
+            '</div>'
+          : '') +
         '<div class="card-body">' +
           '<div class="card-head">' +
             '<h2><a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' +
               esc(p.title) + '</a></h2>' +
             (p.author ? '<span class="author">' + esc(p.author) + '</span>' : '') +
           '</div>' +
-          (p.tags && p.tags.length
-            ? '<div class="tags">' +
-                p.tags.map((x) => '<span class="tag">' + esc(x) + '</span>').join('') +
-              '</div>'
+          '<p class="desc">' + esc(t(p.desc)) + '</p>' +
+          (p.mine
+            ? '<a class="mine" href="' + esc(p.mine.href) + '">' + esc(ui.mine) + ' ' + esc(p.mine.name) + '</a>'
             : '') +
-          '<p class="block"><span class="label">' + esc(ui.how) + '</span>' + esc(t(p.how)) + '</p>' +
-          '<p class="block why"><span class="label">' + esc(ui.why) + '</span>' + esc(t(p.why)) + '</p>' +
-          (p.added ? '<p class="meta">' + esc(ui.added) + ' ' + esc(p.added) + '</p>' : '') +
         '</div>';
       grid.appendChild(card);
     });
