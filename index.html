@@ -1,601 +1,770 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amal Imangulov</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Games</title>
+<meta name="description" content="A tiny hub of daily puzzle games — one fresh puzzle a day. Your results and streaks live in your browser." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
 <style>
-:root {
-  --bg: #0a0e1a;
-  --card-bg: #151d30;
-  --card-bg-hover: #1a2440;
-  --border: #1e293b;
-  --text: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  --accent: #1877F2;
-  --accent-glow: rgba(24,119,242,0.15);
-  --green: #02e2ac;
-  --green-dim: rgba(2,226,172,0.12);
-  --orange: #f59e0b;
-  --orange-dim: rgba(245,158,11,0.12);
-  --purple: #a855f7;
-  --purple-dim: rgba(168,85,247,0.12);
-  --nav-bg: rgba(10,14,26,0.92);
-  --hero-from: #0a0e1a;
-  --hero-to: #162544;
-}
-[data-theme="light"] {
-  --bg: #fafbfc;
-  --card-bg: #ffffff;
-  --card-bg-hover: #f0f2f5;
-  --border: #e4e6ea;
-  --text: #1a1a2e;
-  --text-muted: #4a5568;
-  --text-dim: #718096;
-  --accent: #1877F2;
-  --accent-glow: rgba(24,119,242,0.08);
-  --green: #02c39b;
-  --green-dim: rgba(2,195,155,0.08);
-  --orange: #e08a00;
-  --orange-dim: rgba(224,138,0,0.08);
-  --purple: #7c3aed;
-  --purple-dim: rgba(124,58,237,0.08);
-  --nav-bg: rgba(250,251,252,0.95);
-  --hero-from: #e8f0fe;
-  --hero-to: #d2e3fc;
-}
+  /* ===========================================================================
+     NEOBRUTALISM design tokens — same family as the games it launches.
+     default (:root) = warm light · [data-theme='dark'] = dark
+     =========================================================================== */
+  :root {
+    --bg: #fdf6e3;
+    --surface: #ffffff;
+    --surface-2: #fff8de;
+    --ink: #111111;
+    --muted: #6b6b6b;
+    --accent: #fdc800;
+    --accent-2: #a855f7;
+    --good: #02b070;
+    --warn: #d97706;
+    --none: #d9d4c4;
+    --line: #111111;
+    --border: 2px solid #111111;
+    --shadow: 5px 5px 0 #111111;
+    --shadow-sm: 3px 3px 0 #111111;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  [data-theme='dark'] {
+    --bg: #0a0e1a;
+    --surface: #151d30;
+    --surface-2: #1d2740;
+    --ink: #f3f4f6;
+    --muted: #9aa3b2;
+    --accent: #fdc800;
+    --accent-2: #c084fc;
+    --good: #02e2ac;
+    --warn: #f59e0b;
+    --none: #2b3552;
+    --line: #f3f4f6;
+    --border: 2px solid #f3f4f6;
+    --shadow: 5px 5px 0 rgba(243, 244, 246, 0.85);
+    --shadow-sm: 3px 3px 0 rgba(243, 244, 246, 0.85);
+  }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  transition: background 0.3s, color 0.3s;
-}
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
 
-.theme-toggle {
-  position: fixed; top: 16px; right: 16px; z-index: 200;
-  background: var(--card-bg); border: 1px solid var(--border);
-  color: var(--text); padding: 8px 14px; border-radius: 20px;
-  cursor: pointer; font-size: 14px; transition: all 0.2s;
-}
-.theme-toggle:hover { border-color: var(--accent); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; }
 
-.hero {
-  background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
-  padding: 80px 24px 60px;
-  text-align: center;
-  border-bottom: 3px solid var(--accent);
-}
-.hero h1 {
-  font-size: 2.8em;
-  font-weight: 700;
-  margin-bottom: 12px;
-  letter-spacing: -0.02em;
-}
-.hero h1 span { color: var(--accent); }
-.hero .subtitle {
-  font-size: 1.2em;
-  color: var(--text-muted);
-  max-width: 600px;
-  margin: 0 auto 24px;
-}
-.hero .links {
-  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.hero .links + .links { margin-bottom: 0; }
-.hero .links a {
-  color: var(--text-muted);
-  padding: 7px 16px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  font-size: 13px;
-  transition: all 0.2s;
-  display: inline-flex; align-items: center; gap: 6px;
-}
-.hero .links a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-glow);
-  text-decoration: none;
-}
-.hero .links a svg {
-  width: 16px; height: 16px; fill: currentColor; flex-shrink: 0;
-}
+  header.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .title-block h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 0;
+  }
+  .title-block h1 .dot { color: var(--accent); }
+  .title-block .today {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: var(--mono);
+  }
+  .themebtn {
+    border: var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  .themebtn:active { transform: translate(2px, 2px); box-shadow: none; }
 
-.container { max-width: 900px; margin: 0 auto; padding: 48px 24px; }
+  .intro {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 14px 0 22px;
+  }
 
-.section-title {
-  font-size: 1.4em;
-  font-weight: 600;
-  margin-bottom: 24px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--border);
-}
+  .navlink {
+    display: inline-block;
+    margin: 0 0 22px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent-2);
+  }
+  .navlink:hover { border-bottom-color: var(--ink); }
 
-.projects { display: grid; gap: 20px; }
+  .grid { display: grid; gap: 18px; }
 
-.subgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
-.project-card.featured { border-color: var(--accent); background: linear-gradient(135deg, var(--card-bg) 0%, var(--card-bg-hover) 100%); }
-.project-card.sm { padding: 20px; }
-.project-card.sm .card-header { margin-bottom: 8px; gap: 10px; }
-.project-card.sm .card-icon { width: 38px; height: 38px; font-size: 1.35em; }
-.project-card.sm h3 { font-size: 1em; }
-.project-card.sm p { font-size: 0.88em; margin-bottom: 0; }
-@media (max-width: 720px) { .subgrid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px 18px 16px;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--line); }
 
-.project-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 28px;
-  transition: all 0.25s;
-  display: block;
-  cursor: pointer;
-}
-.project-card:hover {
-  background: var(--card-bg-hover);
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  text-decoration: none;
-}
-.project-card .card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.project-card .card-icon {
-  font-size: 1.6em;
-  width: 44px; height: 44px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 10px;
-  flex-shrink: 0;
-}
-.project-card h3 {
-  font-size: 1.15em;
-  font-weight: 600;
-  color: var(--text);
-}
-.project-card p {
-  color: var(--text-muted);
-  font-size: 0.95em;
-  margin-bottom: 14px;
-}
-.project-card .tags {
-  display: flex; gap: 8px; flex-wrap: wrap;
-}
-.project-card .tag {
-  font-size: 12px;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-.tag-data { background: var(--green-dim); color: var(--green); }
-.tag-viz { background: var(--purple-dim); color: var(--purple); }
-.tag-quiz { background: var(--orange-dim); color: var(--orange); }
-.tag-live { background: var(--accent-glow); color: var(--accent); }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .card-icon {
+    font-size: 22px;
+    width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    border: var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .card-title { flex: 1; min-width: 0; }
+  .card-title h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .card-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
 
-.icon-green { background: var(--green-dim); }
-.icon-purple { background: var(--purple-dim); }
-.icon-orange { background: var(--orange-dim); }
-.icon-accent { background: var(--accent-glow); }
+  .new-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: #e0404a;
+    border: 2px solid #111;
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 #111;
+    transform: rotate(-4deg);
+    vertical-align: 3px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border: var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+  .badge.done { background: var(--good); color: #04160f; border-color: #04160f; }
+  .badge.progress { background: var(--accent); color: #111; border-color: #111; }
+  .badge.todo { background: var(--surface-2); color: var(--ink); }
 
-.card-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
-.card-links a {
-  padding: 7px 16px; border: 1px solid var(--border); border-radius: 20px;
-  font-size: 13px; color: var(--text-muted); transition: all 0.2s;
-}
-.card-links a:hover {
-  border-color: var(--accent); color: var(--accent);
-  background: var(--accent-glow); text-decoration: none;
-}
-.card-links a small { color: var(--text-dim); font-size: 11px; }
+  .strip {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0 12px;
+    flex-wrap: wrap;
+  }
+  .cell {
+    width: 30px; height: 30px;
+    border: var(--border);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--none);
+    color: var(--muted);
+    position: relative;
+  }
+  .cell.done { background: var(--good); color: #04160f; }
+  .cell.progress { background: var(--accent); color: #111; }
+  .cell.today { outline: 3px solid var(--accent-2); outline-offset: 1px; }
 
-.about {
-  margin-top: 48px;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 28px;
-}
-.about h2 { font-size: 1.2em; margin-bottom: 12px; }
-.about p { color: var(--text-muted); font-size: 0.95em; margin-bottom: 8px; }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--ink);
+    flex-wrap: wrap;
+  }
+  .meta .muted { color: var(--muted); font-weight: 600; }
 
-footer {
-  text-align: center;
-  padding: 32px 24px;
-  color: var(--text-dim);
-  font-size: 13px;
-  border-top: 1px solid var(--border);
-  margin-top: 48px;
-}
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    border: var(--border);
+    border-radius: 9px;
+    padding: 9px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .btn.play { background: var(--accent); color: #111; border-color: #111; }
 
-@media (max-width: 600px) {
-  .hero { padding: 48px 16px 36px; }
-  .hero h1 { font-size: 2em; }
-  .container { padding: 32px 16px; }
-  .project-card { padding: 20px; }
-}
+  .share-wrap {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+  }
+  .btn.share {
+    background: var(--accent);
+    color: #111;
+    border-color: #111;
+    box-shadow: var(--shadow);
+    font-size: 16px;
+    padding: 13px 26px;
+  }
+  .btn.share:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--line); }
+  .btn.share:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    border: var(--border);
+    border-color: var(--ink);
+    box-shadow: var(--shadow);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    z-index: 100;
+  }
+  .toast[hidden] { display: none; }
+
+  footer {
+    margin-top: 34px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  footer a { color: var(--muted); text-decoration: underline; font-weight: 600; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 480px) {
+    .title-block h1 { font-size: 25px; }
+    .card-icon { width: 40px; height: 40px; font-size: 19px; }
+    .cell { width: 27px; height: 27px; }
+  }
 </style>
 </head>
 <body>
-
-<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
-  <span id="theme-icon">&#9790;</span>
-</button>
-
-<section class="hero">
-  <h1>Amal <span>Imangulov</span></h1>
-  <p class="subtitle">Data engineer. Quiz enthusiast. Building things with data.</p>
-  <div class="links">
-    <a href="https://github.com/ImangulovA"><svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>GitHub</a>
-    <a href="https://www.linkedin.com/in/imangulov/"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
-    <a href="https://www.instagram.com/boringhikki/"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>Instagram</a>
-    <a href="https://www.facebook.com/amal.imangulov/"><svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook</a>
-    <a href="/cv.pdf"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zm-3 12v-2h4v2h-4zm6-4H8v-2h8v2z"/></svg>CV (PDF)</a>
-  </div>
-  <div class="links">
-    <a href="https://t.me/abimangulov"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>DM me</a>
-    <a href="https://t.me/newezha"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Невежда</a>
-    <a href="https://t.me/tatarchgk"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Татарская школа ЧГК</a>
-    <a href="https://gotquestions.online/search?editor=1083&author=1083&solo=true&or=true&sSort=uDate"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>My quiz questions</a>
-  </div>
-</section>
-
-<div class="container">
-
-  <section class="about">
-    <h2>About</h2>
-    <p>Staff-scope data engineer based in London. Most recently at <strong>Meta</strong> (Messaging Integrity / Trust & Safety), building data infrastructure for a messaging platform serving billions of users. Before that: led analytics engineering teams at Career.io, Flip, IU Group (Syntea AI), and McMakler; started in data science at McKinsey.</p>
-    <p>Winner of the <strong>EMEA DE Festival Hackathon 2026</strong> (Meta; London / Zurich / Tel Aviv / Dublin) with <em>Untangler</em> -- an AI-powered pipeline restructuring methodology now being integrated into Meta's internal tooling.</p>
-    <p>Outside of work, I organise and play competitive quiz games (<em>What? Where? When?</em>) across Europe -- 1,000+ tournaments played -- and build data tools for the community.</p>
-    <p style="margin-top:12px;"><a href="/cv.pdf">Download full CV (PDF)</a></p>
-  </section>
-
-  <h2 class="section-title" id="interview-prep">Interview Preparation</h2>
-  <p style="color:var(--text-muted); margin-top:-12px; margin-bottom:24px; font-size:0.95em;">Cheatsheets and interactive visualizers I build to actually understand the material: dense, bilingual revision notes and step-by-step data-structure animations.</p>
-  <div class="projects">
-
-    <a class="project-card featured" href="/de-interview-cheatsheets/">
-      <div class="card-header">
-        <div class="card-icon icon-green">&#128218;</div>
-        <h3>Data Engineering Interview Cheatsheets</h3>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <h1>Daily Games<span class="dot">.</span></h1>
+        <p class="today" id="today-label"></p>
       </div>
-      <p>25 bilingual (EN/RU) cheatsheets for Senior/Lead Data Engineering interviews: Kafka, Spark, Flink, SQL, Iceberg, Airflow, system design, behavioral, and a 3-level Distributed Systems track. Dark/light, works offline.</p>
-      <div class="tags">
-        <span class="tag tag-data">data engineering</span>
-        <span class="tag tag-viz">EN / RU</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
+      <button class="themebtn" id="theme" aria-label="Toggle theme">🌙</button>
+    </header>
 
+    <p class="intro">
+      One fresh puzzle a day, lots of little games. Your results, streaks and
+      history live only in this browser — nothing is sent anywhere.
+    </p>
+
+    <a class="navlink" href="./inspirations.html">→ Games by other people that inspire mine</a>
+
+    <main class="grid" id="grid"></main>
+
+    <div class="share-wrap">
+      <button class="btn share" id="share">🔗 Share today's results</button>
+    </div>
+
+    <footer>
+      Made by <a href="/me/">Amal Imangulov</a>
+      &middot;
+      <a href="https://github.com/ImangulovA" target="_blank" rel="noopener">GitHub</a>
+    </footer>
   </div>
 
-  <div class="subgrid">
-
-    <a class="project-card sm" href="/de-interview-cheatsheets/cheatsheets/interview-question-types.html">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#127919;</div>
-        <h3>Interview Question Types</h3>
-      </div>
-      <p>A company-agnostic playbook for the 3 shapes most questions take: personal-experience (the "why ladder"), explain-it-simply, and technical/design &mdash; plus the final round.</p>
-    </a>
-
-    <a class="project-card sm" href="/de-interview-cheatsheets/cheatsheets/behavioral-values.html">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#128172;</div>
-        <h3>Behavioral &amp; Values</h3>
-      </div>
-      <p>STAR-ready stories on quality, ownership, ambiguity and cross-functional work, with the signals interviewers actually probe for.</p>
-    </a>
-
-    <a class="project-card sm" href="/de-interview-cheatsheets/cheatsheets/stakeholder-translation-requirements.html">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#128483;</div>
-        <h3>Stakeholder Translation</h3>
-      </div>
-      <p>Turning vague asks into specs, influencing without authority, and explaining technical trade-offs to non-technical stakeholders.</p>
-    </a>
-
-  </div>
-
-  <div class="projects" style="margin-top:20px;">
-
-    <a class="project-card" href="/leetcode_droch/bfs_grid/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#127754;</div>
-        <h3>BFS: Breadth-First Search</h3>
-      </div>
-      <p>Step-by-step visualizers for grid BFS: Number of Islands, Rotting Oranges, and Shortest Path in Binary Matrix. Watch the queue and the frontier spread outward, wave by wave.</p>
-      <div class="tags">
-        <span class="tag tag-viz">interactive</span>
-        <span class="tag tag-data">algorithms</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/leetcode_droch/bfs_grid/72_edit_distance.html">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#129504;</div>
-        <h3>Memoization: Top-Down DP</h3>
-      </div>
-      <p>Watch memoization tame Edit Distance (LeetCode 72): a 2D memo table fills in top-down as the recursion runs, the call stack grows and shrinks, and gold flashes mark every cache hit that skips a whole subtree.</p>
-      <div class="tags">
-        <span class="tag tag-viz">interactive</span>
-        <span class="tag tag-data">algorithms</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-  </div>
-
-  <h2 class="section-title" style="margin-top:48px;">Daily Games</h2>
-  <p style="color:var(--text-muted); margin-top:-12px; margin-bottom:24px; font-size:0.95em;">Small browser puzzles I build and play every day: hand-rolled generators, no-guess solvers, streak tracking and shareable results. All static, offline-friendly, no accounts.</p>
-  <div class="projects">
-
-    <a class="project-card featured" href="/games/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#127918;</div>
-        <h3>Daily Games Hub</h3>
-      </div>
-      <p>An NYT-Games-style launcher for all my daily puzzles. One page, one place to keep your streaks: pick a game and play today's board.</p>
-      <div class="tags">
-        <span class="tag tag-quiz">games</span>
-        <span class="tag tag-viz">interactive</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-  </div>
-
-  <div class="subgrid">
-
-    <a class="project-card sm" href="/train-tracks/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#128642;</div>
-        <h3>Train Tracks</h3>
-      </div>
-      <p>Daily railroad-path puzzle: lay tracks to connect the two edges. Own no-guess generator and solver, calendar archive, time-percentile stats.</p>
-    </a>
-
-    <a class="project-card sm" href="/battleships/">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#128674;</div>
-        <h3>Battleships</h3>
-      </div>
-      <p>Daily Bimaru (solitaire Battleships): place the fleet from the row and column counts. Own no-guess generator and solver, English UI.</p>
-    </a>
-
-    <a class="project-card sm" href="/anagram-daily/">
-      <div class="card-header">
-        <div class="card-icon icon-green">&#128290;</div>
-        <h3>Anagram Daily</h3>
-      </div>
-      <p>Two clued words whose letters rearrange into a third clued word. English, 20-point hint scoring, one puzzle a day.</p>
-    </a>
-
-    <a class="project-card sm" href="/ru-anagram-daily/">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#128289;</div>
-        <h3>Анаграмма дня</h3>
-      </div>
-      <p>Russian (Cyrillic) anagram game: two clued words anagram into a third. Crossword-style clues, strict &laquo;Ё&raquo;, daily board.</p>
-    </a>
-
-    <a class="project-card sm" href="/ru-catfishing/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#128031;</div>
-        <h3>ru-catfishing</h3>
-      </div>
-      <p>Guess the Wikipedia article from its categories (Russian). 10 puzzles a day, one shot each; answers never ship in plaintext.</p>
-    </a>
-
-    <a class="project-card sm" href="/balatrivia/">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#127183;</div>
-        <h3>Balatrivia</h3>
-      </div>
-      <p>A Balatro-flavoured trivia roguelike: answer questions, build combos, chase a high score run.</p>
-    </a>
-
-  </div>
-
-  <h2 class="section-title" style="margin-top:48px;">Data Stories &amp; Research</h2>
-  <p style="color:var(--text-muted); margin-top:-12px; margin-bottom:24px; font-size:0.95em;">Side data projects: scrape, crunch, and turn the numbers into a single self-contained interactive page.</p>
-  <div class="projects">
-
-    <a class="project-card" href="/chgk-vocab/">
-      <div class="card-header">
-        <div class="card-icon icon-green">&#128218;</div>
-        <h3>Лексикон ЧГК</h3>
-      </div>
-      <p>Vocabulary richness of quiz-question authors, à la the Russian-rappers lexicon study. 6,701 packs, 436k questions, 149 reliable authors, ranked in one interactive infographic.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">infographic</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/standup-research/">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#127908;</div>
-        <h3>Stand-up Lexicon</h3>
-      </div>
-      <p>How rich is the vocabulary of Russian stand-up comics? 321 concerts scraped and lemmatised, measured on a 25k-lemma metric, and ranked head to head.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">infographic</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/research/">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#128300;</div>
-        <h3>Vibe-coded Analyses</h3>
-      </div>
-      <p>A shelf of small research pages built the fast way &mdash; pull the corpus, read all of it, ship one self-contained page. Culture, design and quiz data: channel style forensics, the AI design aesthetic, quiz lexicons.</p>
-      <div class="tags">
-        <span class="tag tag-data">research</span>
-        <span class="tag tag-viz">writing</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/research/design-schemes.html">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#128203;</div>
-        <h3>Картотека дизайн-схем</h3>
-      </div>
-      <p>Open source visual schemes to swap a project into &mdash; neo-brutalism, pixel, glass, retro-OS, terminal, vaporwave &mdash; each with a live specimen, its stack and whether it is still maintained.</p>
-      <div class="tags">
-        <span class="tag tag-viz">design</span>
-        <span class="tag tag-data">reference</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/research/ai-design-aesthetic-en.html">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#128240;</div>
-        <h3>The Beige Internet</h3>
-      </div>
-      <p>What Kyle Chayka actually claims about the AI look taking over the web: the six tells, the designers he quotes, the vendor&rsquo;s own admission &mdash; and where to read it. Set in that very style, as its own exhibit.</p>
-      <div class="tags">
-        <span class="tag tag-viz">design</span>
-        <span class="tag tag-data">EN / RU</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/duckcon7-recaps/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#129414;</div>
-        <h3>DuckCon #7 Recaps</h3>
-      </div>
-      <p>All 13 DuckCon #7 talks turned into fast, self-contained HTML recaps: the key ideas from each session without watching hours of video.</p>
-      <div class="tags">
-        <span class="tag tag-data">DuckDB</span>
-        <span class="tag tag-viz">recaps</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-  </div>
-
-  <h2 class="section-title" style="margin-top:48px;">Quiz Statistics &amp; Tools</h2>
-  <div class="projects">
-
-    <a class="project-card" href="/chgk-worldwide/">
-      <div class="card-header">
-        <div class="card-icon icon-green">&#127758;</div>
-        <h3>World Quiz Championships</h3>
-      </div>
-      <p>Statistics dashboard for national quiz championships across 22 countries. Player ratings, team rankings, tournament history.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">visualization</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/chvb-stats/">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#127468;&#127463;</div>
-        <h3>UK Quiz Championships</h3>
-      </div>
-      <p>Comprehensive statistics for UK quiz championships. Team performance, historical trends, player analytics.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">visualization</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/chgkvibecoding/bingo-generator.html">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#127922;</div>
-        <h3>Bingo Generator</h3>
-      </div>
-      <p>Interactive bingo card generator for quiz events and parties.</p>
-      <div class="tags">
-        <span class="tag tag-quiz">quiz</span>
-        <span class="tag tag-viz">interactive</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/chgkvibecoding/tatarchgk_history.html">
-      <div class="card-header">
-        <div class="card-icon icon-orange">&#128240;</div>
-        <h3>Tatar Quiz School</h3>
-      </div>
-      <p>History and analytics of the "Tatarskaya Shkola" Telegram channel on competitive quizzing.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">visualization</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/Iokoviz/">
-      <div class="card-header">
-        <div class="card-icon icon-purple">&#128202;</div>
-        <h3>Tournament Visualizer</h3>
-      </div>
-      <p>Interactive tournament progress visualization. Watch the race unfold question by question with real-time score tracking for top 20 teams.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">visualization</span>
-        <span class="tag tag-live">live</span>
-      </div>
-    </a>
-
-    <a class="project-card" href="/research/international-clown-week.html">
-      <div class="card-header">
-        <div class="card-icon icon-accent">&#129313;</div>
-        <h3>International Clown Week</h3>
-      </div>
-      <p>Do readers like the questions they can answer? A 36-question quiz package scored two ways &mdash; tournament solve rates against Telegram emoji reactions. Spoiler: the two barely correlate.</p>
-      <div class="tags">
-        <span class="tag tag-data">data</span>
-        <span class="tag tag-viz">visualization</span>
-        <span class="tag tag-quiz">quiz</span>
-      </div>
-    </a>
-
-  </div>
-</div>
-
-<footer>
-  Amal Imangulov &middot; 2025
-</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-function toggleTheme() {
-  const html = document.documentElement;
-  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  document.getElementById('theme-icon').innerHTML = next === 'dark' ? '&#9790;' : '&#9728;';
-}
-(function() {
-  const saved = localStorage.getItem('theme');
-  if (saved) {
-    document.documentElement.setAttribute('data-theme', saved);
-    document.getElementById('theme-icon').innerHTML = saved === 'dark' ? '&#9790;' : '&#9728;';
-  }
-})();
-</script>
+  // =========================================================================
+  // Game registry. All three games are served under the SAME origin
+  // (imangulova.github.io), so they share this browser's localStorage — this
+  // hub reads their per-day records directly. See each game's storage.js.
+  //   anchor  = calendar date of day index 0 ([year, monthIndex(0-11), day])
+  //   prefix  = localStorage key prefix; a day's key is `${prefix}${dayIndex}`
+  //   kind    = record shape:
+  //     'platform' (train-tracks, battleships):
+  //        { started, finished, elapsedMs, live, result:{ms,...} }
+  //     'rucatfish':
+  //        { i, results:[ 'win'|'half'|'lose'|null ], done, live }
+  // =========================================================================
+  const GAMES = [
+    {
+      id: 'krugozor-ru',
+      name: 'Кругозор',
+      tagline: 'Four short trivia puzzles a day: collect 6 orbs of 12. (Russian, prototype)',
+      icon: '🔮',
+      base: '/krugozor/',
+      anchor: [2026, 11, 4],
+      prefix: 'krugozor-ru_day',
+      kind: 'platform',
+      isNew: true,
+      shareTitle: 'Кругозор',
+      badge: '🔮'
+    },
+    {
+      id: 'worldplay-ru',
+      name: 'Куда летим?',
+      tagline: 'Find the mystery city by flying between cities and reading clues. (Russian)',
+      icon: '✈️',
+      base: '/destination_unknown/',
+      anchor: [2026, 11, 5],
+      prefix: 'worldplay-ru_day',
+      kind: 'platform',
+      isNew: true,
+      shareTitle: 'Куда летим?',
+      badge: '✈️'
+    },
+    {
+      id: 'acrostic-ru',
+      name: 'Акросстих',
+      tagline: 'Solve the clues, their first letters reveal a hidden fact. (Russian)',
+      icon: '📜',
+      base: '/acrosstikh/',
+      anchor: [2026, 11, 5],
+      prefix: 'acrostic-ru_day',
+      kind: 'platform',
+      isNew: true,
+      shareTitle: 'Акросстих',
+      badge: '📜'
+    },
+    {
+      id: 'train-tracks',
+      name: 'Train Tracks',
+      tagline: 'Draw one rail line from entrance to exit.',
+      icon: '🚆',
+      base: '/train-tracks/',
+      anchor: [2026, 6, 3],
+      prefix: 'train-tracks_day',
+      kind: 'platform',
+      shareTitle: 'Daily Train Tracks',
+      badge: '🚂'
+    },
+    {
+      id: 'battleships',
+      name: 'Battleships',
+      tagline: 'Find the hidden fleet from the row and column clues.',
+      icon: '🚢',
+      base: '/battleships/',
+      anchor: [2026, 6, 3],
+      prefix: 'battleships_day',
+      kind: 'platform',
+      shareTitle: 'Daily Battleships',
+      badge: '🚢'
+    },
+    {
+      id: 'rucatfish',
+      name: 'ru-catfishing',
+      tagline: 'Guess the Wikipedia article from its categories. (Russian)',
+      icon: '🎣',
+      base: '/ru-catfishing/',
+      anchor: [2026, 5, 4],
+      prefix: 'rucatfish_day',
+      kind: 'rucatfish',
+      shareTitle: 'Русский Catfishing'
+    },
+    {
+      id: 'anagram-daily',
+      name: 'Anagram Daily',
+      tagline: 'Two clues, two words — anagram their letters into a third.',
+      icon: '🔤',
+      base: '/anagram-daily/',
+      anchor: [2026, 6, 5],
+      prefix: 'anagram_day',
+      kind: 'anagram',
+      // Archive is an in-page modal (not a route): deep-link with #archive.
+      archivePath: '#archive',
+      shareTitle: 'Anagram Daily',
+      badge: '🔤'
+    },
+    {
+      id: 'ru-anagram-daily',
+      name: 'Анаграмма дня',
+      tagline: 'Two clues, two words — anagram their letters into a third. (Russian)',
+      icon: '🔡',
+      base: '/ru-anagram-daily/',
+      anchor: [2026, 6, 6],
+      prefix: 'ruanagram_day',
+      kind: 'anagram',
+      // Archive is an in-page modal (not a route): deep-link with #archive.
+      archivePath: '#archive',
+      shareTitle: 'Анаграмма дня',
+      badge: '🔡'
+    }
+  ];
 
+  // Tier -> emoji, matching each game's own share line (game/index.js).
+  const TIER_EMOJI = { beginner: '🟢', easy: '🟢', medium: '🟡', hard: '🟠', expert: '🔴' };
+
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+  // Day index for `now` given a game's anchor (local-midnight, DST-safe) — the
+  // exact math each game's platform days.js uses.
+  function todayIndex(anchor, now = new Date()) {
+    const [y, m, d] = anchor;
+    const a0 = new Date(y, m, d).getTime();
+    const n0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.round((n0 - a0) / MS_PER_DAY);
+  }
+
+  function dateForDay(anchor, idx) {
+    const [y, m, d] = anchor;
+    return new Date(new Date(y, m, d).getTime() + idx * MS_PER_DAY);
+  }
+
+  function fmtTime(ms) {
+    if (!ms || ms < 0) return '';
+    const s = Math.round(ms / 1000);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
+
+  // Normalise one saved day into { started, finished, live, detail } or null.
+  function readDay(game, idx) {
+    let raw;
+    try {
+      raw = localStorage.getItem(game.prefix + idx);
+    } catch (e) {
+      return null;
+    }
+    if (!raw) return null;
+    let o;
+    try {
+      o = JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+    if (!o || typeof o !== 'object') return null;
+
+    if (game.kind === 'platform') {
+      const started = !!o.started;
+      if (!started) return null;
+      const ms = o.elapsedMs || (o.result && o.result.ms) || 0;
+      return {
+        started: true,
+        finished: !!o.finished,
+        live: o.live === true,
+        detail: o.finished ? fmtTime(ms) : ''
+      };
+    }
+
+    if (game.kind === 'anagram') {
+      if (!o.started) return null;
+      const score = o.result && typeof o.result.score === 'number' ? o.result.score : o.score;
+      return {
+        started: true,
+        finished: !!o.finished,
+        live: o.live === true,
+        detail: o.finished ? trimNum(score) + '/' + (o.maxScore || 20) : ''
+      };
+    }
+
+    // rucatfish
+    if (!Array.isArray(o.results)) return null;
+    const results = o.results;
+    const answered = results.filter((r) => r !== null).length;
+    if (answered === 0 && !o.done) return null;
+    const wins = results.filter((r) => r === 'win').length;
+    const halves = results.filter((r) => r === 'half').length;
+    const finished = !!o.done || answered === results.length;
+    const points = wins + halves * 0.5;
+    return {
+      started: true,
+      finished,
+      live: o.live === true,
+      detail: finished ? trimNum(points) + '/' + results.length : ''
+    };
+  }
+
+  function trimNum(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  // Current streak = consecutive finished days counting back from today, with a
+  // grace day so an unfinished today doesn't break yesterday's streak.
+  function currentStreak(game) {
+    const t = todayIndex(game.anchor);
+    const isFin = (idx) => {
+      const r = readDay(game, idx);
+      return !!(r && r.finished);
+    };
+    let idx = isFin(t) ? t : t - 1;
+    let n = 0;
+    while (isFin(idx)) {
+      n += 1;
+      idx -= 1;
+    }
+    return n;
+  }
+
+  // Total days ever started (scan every key that belongs to this game).
+  function playedCount(game) {
+    let n = 0;
+    const re = new RegExp('^' + game.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-?\\d+)$');
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const mm = k && k.match(re);
+      if (!mm) continue;
+      const r = readDay(game, Number(mm[1]));
+      if (r && r.started) n += 1;
+    }
+    return n;
+  }
+
+  function statusFor(rec) {
+    if (!rec) return 'todo';
+    if (rec.finished) return 'done';
+    return 'progress';
+  }
+
+  // ---- Combined "share today" ------------------------------------------------
+  // Rebuilds each game's OWN share block (see each game/index.js shareLine /
+  // ru-catfishing +page share) for TODAY, then stacks them into one message.
+  // Train Tracks / Battleships share time; ru-catfishing shares score + emoji
+  // grid (no time). Per-game URLs are dropped in favour of one hub link.
+  function rawDay(game, idx) {
+    try {
+      const raw = localStorage.getItem(game.prefix + idx);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isDoneToday(game) {
+    const o = rawDay(game, todayIndex(game.anchor));
+    if (!o) return false;
+    if (game.kind === 'platform') return !!o.finished;
+    return !!o.done || (Array.isArray(o.results) && o.results.filter((r) => r !== null).length === o.results.length);
+  }
+
+  function shareBlock(game) {
+    const t = todayIndex(game.anchor);
+    const o = rawDay(game, t);
+
+    if (game.kind === 'platform') {
+      if (!o || !o.finished) return null; // not finished today → skip this line
+      const r = o.result || {};
+      const tier = r.tier ? TIER_EMOJI[r.tier] || '' : '';
+      const size = r.size ? ` ${r.size}` : '';
+      const time = fmtTime(o.elapsedMs || r.ms || 0);
+      const badge = r.won ? `${game.badge}✅` : game.badge;
+      const stat = `${badge} ${tier}${size}${time ? ' · ' + time : ''}`.replace(/\s+/g, ' ').trim();
+      return `${game.shareTitle} #${t}\n${stat}`;
+    }
+
+    if (game.kind === 'anagram') {
+      if (!o || !o.finished) return null; // not finished today → skip this line
+      const score = o.result && typeof o.result.score === 'number' ? o.result.score : o.score;
+      const won = o._internal && typeof o._internal.won === 'boolean' ? o._internal.won : score > 0;
+      const mark = won ? (score === (o.maxScore || 20) ? '⭐ ' : '') : '💀 ';
+      return `${game.shareTitle} #${t}\n${mark}${trimNum(score)}/${o.maxScore || 20}`;
+    }
+
+    // rucatfish — score + Wordle-style emoji grid, NO time
+    if (!o || !Array.isArray(o.results)) return null;
+    const results = o.results;
+    const answered = results.filter((r) => r !== null).length;
+    const finished = !!o.done || answered === results.length;
+    if (!finished) return null; // not finished today → skip this line
+    const wins = results.filter((r) => r === 'win').length;
+    const halves = results.filter((r) => r === 'half').length;
+    const points = wins + halves * 0.5;
+    const scoreLabel = trimNum(points);
+    const N = results.length;
+    const badge = points >= 8 ? ' 🎉 WOOHOO' : '';
+    const cells = results.map((r) => (r === 'win' ? '🐈' : r === 'half' ? '🐠' : '🐟'));
+    const rows = [];
+    for (let k = 0; k < cells.length; k += 5) rows.push(cells.slice(k, k + 5).join(''));
+    return `${game.shareTitle} #${t} - ${scoreLabel}/${N}${badge}\n${rows.join('\n')}`;
+  }
+
+  function buildShareText() {
+    const blocks = GAMES.map(shareBlock).filter(Boolean); // only games finished today
+    return `${location.origin}/\n${blocks.join('\n')}`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.hidden = true;
+    }, 1800);
+  }
+
+  async function doShare() {
+    if (!GAMES.some(isDoneToday)) {
+      showToast('Finish a game first 🎮');
+      return;
+    }
+    const text = buildShareText();
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // user cancelled the share sheet
+      // otherwise fall through to clipboard
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Copied to clipboard ✓');
+    } catch (e) {
+      showToast('Copy failed — long-press to copy');
+    }
+  }
+
+  function el(tag, cls, html) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function renderCard(game) {
+    const t = todayIndex(game.anchor);
+    const todayRec = readDay(game, t);
+    const st = statusFor(todayRec);
+
+    const card = el('div', 'card');
+
+    // header row
+    const head = el('div', 'card-head');
+    head.appendChild(el('div', 'card-icon', game.icon));
+    const titleWrap = el('div', 'card-title');
+    titleWrap.appendChild(el('h2', null, game.name + (game.isNew ? ' <span class="new-tag">NEW!</span>' : '')));
+    titleWrap.appendChild(el('p', null, game.tagline));
+    head.appendChild(titleWrap);
+
+    let badgeTxt = 'Play today';
+    if (st === 'done') badgeTxt = todayRec.detail ? 'Done · ' + todayRec.detail : 'Done ✓';
+    else if (st === 'progress') badgeTxt = 'In progress';
+    head.appendChild(el('span', 'badge ' + st, badgeTxt));
+    card.appendChild(head);
+
+    // last-7-days strip (oldest → today)
+    const strip = el('div', 'strip');
+    for (let d = t - 6; d <= t; d++) {
+      const rec = readDay(game, d);
+      const cls = 'cell ' + statusFor(rec) + (d === t ? ' today' : '');
+      const label = dateForDay(game.anchor, d).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric'
+      });
+      const cell = el('div', cls);
+      cell.title =
+        label +
+        (rec
+          ? rec.finished
+            ? ' — done' + (rec.detail ? ' (' + rec.detail + ')' : '')
+            : ' — in progress'
+          : ' — not played');
+      cell.textContent = rec && rec.finished ? '✓' : rec ? '·' : '';
+      strip.appendChild(cell);
+    }
+    card.appendChild(strip);
+
+    // meta: streak + played
+    const streak = currentStreak(game);
+    const played = playedCount(game);
+    const meta = el('div', 'meta');
+    meta.appendChild(
+      el('span', null, '🔥 ' + streak + ' <span class="muted">day streak</span>')
+    );
+    meta.appendChild(el('span', null, played + ' <span class="muted">played</span>'));
+    card.appendChild(meta);
+
+    // actions
+    const actions = el('div', 'actions');
+    const play = el('a', 'btn play', (st === 'todo' ? 'Play today' : 'Continue') + ' →');
+    play.href = game.base;
+    const archive = el('a', 'btn', 'Archive');
+    archive.href = game.base + (game.archivePath || 'archive');
+    actions.appendChild(play);
+    actions.appendChild(archive);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    for (const g of GAMES) grid.appendChild(renderCard(g));
+    document.getElementById('today-label').textContent = new Date().toLocaleDateString(
+      undefined,
+      { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }
+    );
+  }
+
+  // theme (own key so it never clashes with a game's saved theme)
+  (function initTheme() {
+    const saved = localStorage.getItem('games_theme');
+    const theme = saved === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const btn = document.getElementById('theme');
+    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    btn.addEventListener('click', () => {
+      const next =
+        document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('games_theme', next);
+      btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+  })();
+
+  render();
+  document.getElementById('share').addEventListener('click', doShare);
+  // Re-read results when the tab regains focus (e.g. back from a game).
+  window.addEventListener('focus', render);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) render();
+  });
+</script>
 </body>
 </html>
