@@ -132,8 +132,20 @@
     });
   }
 
+  // Pre-launch gate (2026-12-04): accounts are visible only to testers who
+  // opened any page once with ?acct=1 (sticky), and on /account/ itself.
+  // Remove this block at launch.
+  function gated() {
+    try {
+      if (/[?&]acct=1(&|$)/.test(location.search)) localStorage.setItem('acct_beta', '1');
+      if (/[?&]acct=0(&|$)/.test(location.search)) localStorage.removeItem('acct_beta');
+      return localStorage.getItem('acct_beta') !== '1' && location.pathname.indexOf('/account/') !== 0;
+    } catch (e) { return true; }
+  }
+
   // GET /api/me -> body or null. Sets state.available.
   function me() {
+    if (gated()) { state.available = false; emit(); return Promise.resolve(null); }
     return call('/me')
       .then(function (r) {
         if (r.status === 401 && r.json) {
