@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переносим прогресс…</title>
+<style>body{font:16px system-ui,sans-serif;margin:3em auto;max-width:32em;padding:0 1em;color:#222;background:#fdf6e3}</style>
+</head>
+<body>
+<p id="msg">Переносим ваш прогресс на imangulov.uk…</p>
+<script src="/migrate-merge.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname); // drop the data from the address bar
+  var to = params.get('to') || '/';
+  if (to.charAt(0) !== '/' || to.charAt(1) === '/') to = '/'; // same-origin paths only
+  var report = { added: 0, merged: 0, kept: 0 };
+  try {
+    var raw = params.get('data');
+    if (raw) {
+      var b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var incoming = JSON.parse(new TextDecoder().decode(bytes));
+      report = MigrateMerge.mergeInto(localStorage, incoming);
+    }
+    localStorage.setItem('__migrated_from_github_io', JSON.stringify({ at: Date.now(), report: report }));
+  } catch (e) {
+    document.getElementById('msg').textContent =
+      'Не получилось перенести прогресс. Он остался на старом адресе. Напишите автору.';
+    return;
+  }
+  location.replace(to);
+})();
+</script>
+</body>
+</html>
