@@ -306,6 +306,8 @@
       history live in this browser — nothing is sent anywhere unless you sign in.
     </p>
 
+    <div class="acct-prompt" id="acct-prompt" role="note" hidden></div>
+
     <main class="grid" id="grid"></main>
 
     <div class="share-wrap">
@@ -327,6 +329,7 @@
 
 <script src="/games-registry.js"></script>
 <script src="/acct/acct.js"></script>
+<script src="/acct/prompt.js"></script>
 <script>
   const { GAMES, todayIndex, dateForDay, fmtTime, readDay, trimNum } = window.DailyGames; // /games-registry.js
 
@@ -577,7 +580,9 @@
   // Accounts: header button / initial; once signed in, pull every game's
   // history from the account into localStorage (6.1 merge) and re-render, so
   // streaks are right on a fresh device. No API on this host -> nothing shows.
-  Acct.mountHeader(document.getElementById('acct'));
+  var acctHeader = Acct.mountHeader(document.getElementById('acct'));
+  // Soft sign-in banner (TODO B3): signed out + 3+ days played.
+  AcctPrompt.mount(document.getElementById('acct-prompt'), acctHeader);
   Acct.me().then(function (m) {
     if (!m) return;
     Acct.pullAll(GAMES).then(function (r) {

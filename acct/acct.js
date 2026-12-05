@@ -35,6 +35,7 @@
       why: 'История и серии сохранятся на всех ваших устройствах.',
       as: 'Вошли как',
       cabinet: 'Личный кабинет',
+      friends: 'Друзья',
       out: 'Выйти'
     },
     en: {
@@ -53,6 +54,7 @@
       why: 'Keeps your history and streaks on every device.',
       as: 'Signed in as',
       cabinet: 'My account',
+      friends: 'Friends',
       out: 'Sign out'
     }
   };
@@ -196,6 +198,9 @@
       });
   }
 
+  function friendsUrl() {
+    return '/friends/' + (LANG === 'en' ? '?lang=en' : '');
+  }
   function cabinetUrl() {
     return '/account/' + (LANG === 'en' ? '?lang=en' : '');
   }
@@ -334,6 +339,7 @@
             h('div', { class: 'acct-sheet acct-menu', role: 'menu' }, [
               h('div', { class: 'acct-who' }, [T.as + ' ', h('strong', { text: u.name })]),
               h('a', { class: 'acct-item', role: 'menuitem', href: cabinetUrl(), text: T.cabinet }),
+              h('a', { class: 'acct-item', role: 'menuitem', href: friendsUrl(), text: T.friends }),
               h('button', {
                 class: 'acct-item',
                 role: 'menuitem',
@@ -362,9 +368,20 @@
       if (open) root.appendChild(signInSheet(emailState, draw));
     }
 
+    // Open the sign-in sheet from elsewhere (the soft prompt, /acct/prompt.js). Deferred:
+    // the same click would otherwise reach the document listener and close it.
+    function openSignIn() {
+      setTimeout(function () {
+        if (cachedUser()) return;
+        open = true;
+        draw();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 0);
+    }
+
     onChange(draw);
     draw();
-    return { draw: draw };
+    return { draw: draw, openSignIn: openSignIn };
   }
 
   // The sign-in options block: used in the header sheet and on the cabinet.
@@ -455,6 +472,7 @@
     signOut: signOut,
     setUser: setUser,
     cabinetUrl: cabinetUrl,
+    friendsUrl: friendsUrl,
     pullAll: pullAll,
     metaOf: metaOf,
     loadPick: loadPick,

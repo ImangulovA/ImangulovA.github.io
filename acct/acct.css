@@ -121,3 +121,29 @@
 @media (max-width: 480px) {
   .acct-sheet, .acct-sheet.acct-menu { position: fixed; top: auto; left: 16px; right: 16px; width: auto; margin-top: 10px; }
 }
+
+/* Soft sign-in prompt banner (/acct/prompt.js, TODO B3). */
+.acct-prompt {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  margin: 0 0 18px;
+  border: var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 10px 14px;
+}
+.acct-prompt[hidden] { display: none; }
+.acct-prompt p { margin: 0; font-weight: 600; line-height: 1.4; flex: 1 1 260px; }
+.acct-prompt-row { display: flex; gap: 10px; }
+.acct-prompt-in, .acct-prompt-later {
+  border: var(--border);
+  border-radius: 9px;
+  padding: 6px 14px;
+  font: 700 14px var(--sans);
+  cursor: pointer;
+  color: var(--ink);
+  background: transparent;
+}
+.acct-prompt-in { background: var(--accent); color: #111; box-shadow: var(--shadow-sm); }
+.acct-prompt-in:active { transform: translate(2px, 2px); box-shadow: none; }

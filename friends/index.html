@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<!-- one-time move to imangulov.uk; no-op on any other host -->
+<script src="/migrate.js"></script>
+<script>
+  // RU by default, ?lang=en for English. Must run before /acct/acct.js, which reads <html lang>.
+  if (/[?&]lang=en(&|$)/.test(location.search)) document.documentElement.lang = 'en';
+  try {
+    if (localStorage.getItem('games_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Друзья · Daily Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/acct/pages.css" />
+<link rel="stylesheet" href="/acct/acct.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <h1><span id="t-title">Друзья</span><span class="dot">.</span></h1>
+        <p class="sub">Daily Games</p>
+      </div>
+      <div class="top-actions">
+        <button class="themebtn" id="theme" aria-label="Тема">🌙</button>
+        <div id="acct"></div>
+      </div>
+    </header>
+    <a class="navlink" href="/" id="t-back">← Все игры</a>
+    <main class="grid" id="main"><p class="muted" id="loading">Загрузка…</p></main>
+  </div>
+
+<script src="/games-registry.js"></script>
+<script src="/acct/acct.js"></script>
+<script>
+  // Friends: invite link, incoming / sent requests, friends with per-game streaks.
+  // API (games-accounts src/friends.js, contract in docs/plans/accounts.md 0.1):
+  //   GET  /api/friends?tz=      {me, invite, friends[{id,name,profile,since,games}], incoming, outgoing}
+  //   GET  /api/friends/invite?t=  {name, state}   (session optional)
+  //   POST /api/friends/respond {id, accept} | /remove {id} | /invite/rotate | /invite/accept {t}
+  (function () {
+    var EN = Acct.lang === 'en';
+    var L = EN
+      ? {
+          title: 'Friends', back: '← All games', loading: 'Loading…',
+          outTitle: 'Friends', outText: 'Sign in to add friends and follow their streaks.',
+          inviteFrom: ' invites you to be friends', inviteSignIn: 'Sign in to accept the invitation.',
+          inviteAdd: 'Add', inviteSelf: 'This is your own invitation link.', inviteFriends: 'You are already friends.',
+          inviteDone: 'Done: you are friends now.', inviteDead: 'This invitation link no longer works. Ask for a new one.',
+          someone: 'A player',
+          linkTitle: 'Invitation link', linkText: 'Whoever opens this link and taps «Add» becomes your friend right away.',
+          warn: 'Send it only to people you know, in a private message. Do not post it in open chats or channels: anyone with the link can add you.',
+          copy: 'Copy', share: 'Share', copied: 'Copied', rotate: 'Make a new link (the old one stops working)',
+          rotateAsk: 'Make a new link? The old one will stop working.',
+          myProfile: 'Your public profile →', noProfile: 'You have no public profile: set a name in your account, or turn off «Do not show me in tables».',
+          incTitle: 'Friend requests', accept: 'Accept', decline: 'Decline',
+          outgoingTitle: 'Sent requests', cancel: 'Cancel',
+          frTitle: 'Friends', none: 'No friends yet. Send the invitation link, or add players from the results tables.',
+          remove: 'Remove', removeAsk: 'Remove {name} from friends?', streak: 'streak', last: 'last',
+          noGames: 'No finished games yet', unnamed: 'No name',
+          error: 'Something went wrong. Try again later.', tooMany: 'Friend list is full.', locale: 'en-GB'
+        }
+      : {
+          title: 'Друзья', back: '← Все игры', loading: 'Загрузка…',
+          outTitle: 'Друзья', outText: 'Войдите, чтобы добавлять друзей и следить за их сериями.',
+          inviteFrom: ' зовёт вас в друзья', inviteSignIn: 'Войдите, чтобы принять приглашение.',
+          inviteAdd: 'Добавить', inviteSelf: 'Это ваша собственная ссылка-приглашение.', inviteFriends: 'Вы уже друзья.',
+          inviteDone: 'Готово: теперь вы друзья.', inviteDead: 'Эта ссылка-приглашение больше не работает. Попросите новую.',
+          someone: 'Игрок',
+          linkTitle: 'Ссылка-приглашение', linkText: 'Кто откроет ссылку и нажмёт «Добавить», сразу станет вашим другом.',
+          warn: 'Отправляйте её только знакомым, в личные сообщения. Не публикуйте в открытых чатах и каналах: по ссылке вас сможет добавить кто угодно.',
+          copy: 'Копировать', share: 'Поделиться', copied: 'Скопировано', rotate: 'Сделать новую ссылку (старая перестанет работать)',
+          rotateAsk: 'Сделать новую ссылку? Старая перестанет работать.',
+          myProfile: 'Ваш публичный профиль →', noProfile: 'Публичного профиля у вас нет: задайте имя в личном кабинете или снимите «Не показывать меня в таблицах».',
+          incTitle: 'Запросы в друзья', accept: 'Принять', decline: 'Отклонить',
+          outgoingTitle: 'Отправленные запросы', cancel: 'Отменить',
+          frTitle: 'Друзья', none: 'Друзей пока нет. Отправьте ссылку-приглашение или добавьте игроков из таблиц результатов.',
+          remove: 'Удалить', removeAsk: 'Удалить {name} из друзей?', streak: 'серия', last: 'посл.',
+          noGames: 'Пока нет пройденных игр', unnamed: 'Без имени',
+          error: 'Что-то пошло не так. Попробуйте позже.', tooMany: 'Список друзей заполнен.', locale: 'ru-RU'
+        };
+    var h = Acct.h;
+    var $ = function (id) { return document.getElementById(id); };
+    var main = $('main');
+    var q = new URLSearchParams(location.search);
+    var inviteT = q.get('invite') || '';
+    var langQ = EN ? '?lang=en' : '';
+    var data = null; // GET /friends answer
+    var invite = null; // {name, state} | 'dead' | null
+    var inviteDone = false;
+    var msg = '';
+    var busy = false;
+    var copied = false;
+    var signin = { status: '', to: '' };
+
+    // Sync game id -> hub registry entry (display name).
+    var GAMES = {};
+    (window.DailyGames ? DailyGames.GAMES : []).forEach(function (g) { GAMES[DailyGames.accountId(g)] = g; });
+
+    $('t-title').textContent = L.title;
+    $('t-back').textContent = L.back;
+    $('loading').textContent = L.loading;
+    document.title = L.title + ' · Daily Games';
+
+    (function initTheme() {
+      var btn = $('theme');
+      var cur = function () { return document.documentElement.getAttribute('data-theme'); };
+      btn.textContent = cur() === 'dark' ? '☀️' : '🌙';
+      btn.addEventListener('click', function () {
+        var next = cur() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('games_theme', next); } catch (e) {}
+        btn.textContent = next === 'dark' ? '☀️' : '🌙';
+      });
+    })();
+
+    var inviteUrl = function () { return location.origin + '/friends/?invite=' + encodeURIComponent(data.invite); };
+    var profileUrl = function (id) { return '/u/?id=' + encodeURIComponent(id) + (EN ? '&lang=en' : ''); };
+    var fmtDate = function (iso) {
+      var p = iso.split('-');
+      return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(L.locale, { day: 'numeric', month: 'short' }).replace('.', '');
+    };
+
+    function post(path, body) {
+      busy = true;
+      msg = '';
+      draw();
+      return Acct.call(path, { method: 'POST', body: body || {} }).then(function (r) {
+        busy = false;
+        if (!r.ok) msg = r.data && r.data.error === 'too_many_friends' ? L.tooMany : L.error;
+        return r;
+      }).catch(function () {
+        busy = false;
+        msg = L.error;
+        return { ok: false };
+      });
+    }
+    function btn(text, cls, onclick) {
+      return h('button', { class: 'btn ' + (cls || ''), type: 'button', text: text, disabled: busy ? '' : null, onclick: onclick });
+    }
+    function personName(p) {
+      if (p.profile) return h('a', { class: 'who', href: profileUrl(p.id), text: p.name });
+      return h('span', { class: 'who plain', text: p.name || L.unnamed });
+    }
+
+    function inviteCard() {
+      if (!inviteT || !invite) return null;
+      if (invite === 'dead') return h('section', { class: 'card' }, [h('p', { class: 'muted', text: L.inviteDead, style: 'margin:0' })]);
+      var who = invite.name || L.someone;
+      var kids = [h('h2', {}, [who + L.inviteFrom])];
+      if (inviteDone) kids.push(h('p', { class: 'banner', text: L.inviteDone, style: 'margin:0' }));
+      else if (invite.state === null) {
+        kids.push(h('p', { class: 'muted', text: L.inviteSignIn }));
+        kids.push(Acct.signInSheet(signin, draw, true));
+      } else if (invite.state === 'self') kids.push(h('p', { class: 'muted', text: L.inviteSelf, style: 'margin:0' }));
+      else if (invite.state === 'friends') kids.push(h('p', { class: 'muted', text: L.inviteFriends, style: 'margin:0' }));
+      else kids.push(h('div', { class: 'actions' }, [btn(L.inviteAdd, 'play', function () {
+        post('/friends/invite/accept', { t: inviteT }).then(function (r) {
+          if (r.ok) {
+            inviteDone = true;
+            invite.state = 'friends';
+            loadList();
+          } else draw();
+        });
+      })]));
+      return h('section', { class: 'card' }, kids);
+    }
+
+    function linkCard() {
+      var input = h('input', { class: 'field', readonly: '', value: inviteUrl(), 'aria-label': L.linkTitle,
+        onfocus: function (e) { e.target.select(); } });
+      var row = [input, btn(L.copy, 'play', function () {
+        var done = function () { copied = true; draw(); setTimeout(function () { copied = false; draw(); }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl()).then(done, function () { input.select(); });
+        else input.select();
+      })];
+      if (navigator.share) row.push(btn(L.share, '', function () {
+        navigator.share({ title: 'Daily Games', url: inviteUrl() }).catch(function () {});
+      }));
+      if (copied) row.push(h('span', { class: 'copied', text: L.copied }));
+      var kids = [
+        h('h2', { text: L.linkTitle }),
+        h('p', { class: 'muted small', text: L.linkText }),
+        h('div', { class: 'invite' }, row),
+        h('p', { class: 'warn', text: L.warn }),
+        h('div', { class: 'actions' }, [btn(L.rotate, 'sm', function () {
+          if (!confirm(L.rotateAsk)) return;
+          post('/friends/invite/rotate').then(function (r) {
+            if (r.ok && r.data) data.invite = r.data.invite;
+            draw();
+          });
+        })])
+      ];
+      kids.push(data.me.profile
+        ? h('p', { class: 'small', style: 'margin:14px 0 0' }, [h('a', { class: 'navlink', style: 'margin:0', href: profileUrl(data.me.id), text: L.myProfile })])
+        : h('p', { class: 'muted small', style: 'margin:14px 0 0', text: L.noProfile }));
+      return h('section', { class: 'card' }, kids);
+    }
+
+    function requestsCard() {
+      if (!data.incoming.length) return null;
+      return h('section', { class: 'card' }, [
+        h('h2', { text: L.incTitle }),
+        h('ul', { class: 'list' }, data.incoming.map(function (p) {
+          return h('li', {}, [
+            h('span', { class: 'grow' }, [personName(p)]),
+            btn(L.accept, 'sm play', function () {
+              post('/friends/respond', { id: p.id, accept: true }).then(loadList);
+            }),
+            btn(L.decline, 'sm', function () {
+              post('/friends/respond', { id: p.id, accept: false }).then(loadList);
+            })
+          ]);
+        }))
+      ]);
+    }
+
+    function outgoingCard() {
+      if (!data.outgoing.length) return null;
+      return h('section', { class: 'card' }, [
+        h('h2', { text: L.outgoingTitle }),
+        h('ul', { class: 'list' }, data.outgoing.map(function (p) {
+          return h('li', {}, [
+            h('span', { class: 'grow' }, [personName(p)]),
+            btn(L.cancel, 'sm', function () { post('/friends/remove', { id: p.id }).then(loadList); })
+          ]);
+        }))
+      ]);
+    }
+
+    function friendsCard() {
+      var kids = [h('h2', { text: L.frTitle + (data.friends.length ? ' · ' + data.friends.length : '') })];
+      if (!data.friends.length) kids.push(h('p', { class: 'muted', text: L.none, style: 'margin:0' }));
+      else kids.push(h('ul', { class: 'list' }, data.friends.map(function (p) {
+        var chips = p.games.length
+          ? p.games.map(function (g) {
+              var meta = GAMES[g.game];
+              var label = (meta ? meta.icon + ' ' + meta.name : g.game) + ' · ' +
+                (g.streak ? '🔥' + g.streak : L.streak + ' 0') + ' · ' + L.last + ' ' + fmtDate(g.lastDate);
+              return h('span', { class: 'chip' + (g.streak ? '' : ' idle'), text: label });
+            })
+          : [h('span', { class: 'chip idle', text: L.noGames })];
+        return h('li', {}, [
+          h('span', { class: 'grow' }, [personName(p)]),
+          btn(L.remove, 'sm', function () {
+            if (!confirm(L.removeAsk.replace('{name}', p.name || L.unnamed))) return;
+            post('/friends/remove', { id: p.id }).then(loadList);
+          }),
+          h('div', { class: 'games' }, chips)
+        ]);
+      })));
+      return h('section', { class: 'card' }, kids);
+    }
+
+    function draw() {
+      main.textContent = '';
+      var parts = [inviteCard()];
+      if (msg) parts.push(h('p', { class: 'banner bad', text: msg }));
+      if (data) parts = parts.concat([requestsCard(), friendsCard(), linkCard(), outgoingCard()]);
+      else if (!Acct.cachedUser() && !(inviteT && invite && invite !== 'dead' && invite.state === null)) {
+        parts.push(h('section', { class: 'card' }, [
+          h('h2', { text: L.outTitle }),
+          h('p', { class: 'muted', text: L.outText }),
+          Acct.signInSheet(signin, draw, true)
+        ]));
+      }
+      parts.forEach(function (p) { if (p) main.appendChild(p); });
+    }
+
+    function loadInvite() {
+      if (!inviteT) return Promise.resolve();
+      return Acct.call('/friends/invite?t=' + encodeURIComponent(inviteT)).then(function (r) {
+        invite = r.ok && r.data ? r.data : 'dead';
+      }).catch(function () { invite = 'dead'; });
+    }
+    function loadList() {
+      return Acct.call('/friends?tz=' + new Date().getTimezoneOffset()).then(function (r) {
+        data = r.ok && r.data ? r.data : null;
+        if (!r.ok && r.status !== 401) msg = L.error;
+        draw();
+      }).catch(function () { data = null; draw(); });
+    }
+
+    Acct.mountHeader($('acct'));
+    Acct.me();
+    var lastUser = !!Acct.cachedUser();
+    Acct.onChange(function () {
+      var now = !!Acct.cachedUser();
+      if (now === lastUser) return;
+      lastUser = now;
+      inviteDone = false;
+      loadInvite().then(loadList);
+    });
+    loadInvite().then(loadList);
+  })();
+</script>
+</body>
+</html>

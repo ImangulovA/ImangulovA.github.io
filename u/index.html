@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<!-- one-time move to imangulov.uk; no-op on any other host -->
+<script src="/migrate.js"></script>
+<script>
+  // RU by default, ?lang=en for English. Must run before /acct/acct.js, which reads <html lang>.
+  if (/[?&]lang=en(&|$)/.test(location.search)) document.documentElement.lang = 'en';
+  try {
+    if (localStorage.getItem('games_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Профиль · Daily Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/acct/pages.css" />
+<link rel="stylesheet" href="/acct/acct.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <h1><span id="t-title">Профиль</span><span class="dot">.</span></h1>
+        <p class="sub">Daily Games</p>
+      </div>
+      <div class="top-actions">
+        <button class="themebtn" id="theme" aria-label="Тема">🌙</button>
+        <div id="acct"></div>
+      </div>
+    </header>
+    <a class="navlink" href="/" id="t-back">← Все игры</a>
+    <main class="grid" id="main"><p class="muted" id="loading">Загрузка…</p></main>
+  </div>
+
+<script src="/acct/acct.js"></script>
+<script>
+  // Public profile: imangulov.uk/u/?id=<public id>. Shows ONLY the nickname and the
+  // friend state. API: GET /api/profile?id= -> {profile:{id,name}, state}; state is
+  // null when signed out, else self | friends | sent | incoming | none. Unknown,
+  // unnamed and hidden users all answer 404 (games-accounts src/friends.js).
+  (function () {
+    var EN = Acct.lang === 'en';
+    var L = EN
+      ? {
+          title: 'Profile', back: '← All games', loading: 'Loading…',
+          none: 'No such profile', noneText: 'The link is wrong, or the player does not show their name in the results tables.',
+          add: 'Add friend', sent: 'Request sent', cancel: 'Cancel request', friends: 'You are friends',
+          incoming: 'Wants to be your friend', accept: 'Accept', decline: 'Decline', self: 'This is you',
+          cabinet: 'My account', myFriends: 'My friends →', signIn: 'Sign in to add a friend',
+          error: 'Something went wrong. Try again later.', rate: 'Too many requests. Try again in an hour.',
+          tooMany: 'Friend list is full.'
+        }
+      : {
+          title: 'Профиль', back: '← Все игры', loading: 'Загрузка…',
+          none: 'Такого профиля нет', noneText: 'Ссылка неверная, или игрок не показывает своё имя в таблицах результатов.',
+          add: 'Добавить в друзья', sent: 'Запрос отправлен', cancel: 'Отменить запрос', friends: 'Вы друзья',
+          incoming: 'Хочет добавить вас в друзья', accept: 'Принять', decline: 'Отклонить', self: 'Это вы',
+          cabinet: 'Личный кабинет', myFriends: 'Мои друзья →', signIn: 'Войдите, чтобы добавить в друзья',
+          error: 'Что-то пошло не так. Попробуйте позже.', rate: 'Слишком много запросов. Попробуйте через час.',
+          tooMany: 'Список друзей заполнен.'
+        };
+    var h = Acct.h;
+    var $ = function (id) { return document.getElementById(id); };
+    var main = $('main');
+    var pid = new URLSearchParams(location.search).get('id') || '';
+    var friendsUrl = '/friends/' + (EN ? '?lang=en' : '');
+    var profile = null;
+    var state = null;
+    var msg = '';
+    var busy = false;
+    var signin = { status: '', to: '' };
+
+    $('t-title').textContent = L.title;
+    $('t-back').textContent = L.back;
+    $('loading').textContent = L.loading;
+
+    (function initTheme() {
+      var btn = $('theme');
+      var cur = function () { return document.documentElement.getAttribute('data-theme'); };
+      btn.textContent = cur() === 'dark' ? '☀️' : '🌙';
+      btn.addEventListener('click', function () {
+        var next = cur() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('games_theme', next); } catch (e) {}
+        btn.textContent = next === 'dark' ? '☀️' : '🌙';
+      });
+    })();
+
+    function act(path, body) {
+      busy = true;
+      msg = '';
+      draw();
+      Acct.call(path, { method: 'POST', body: body }).then(function (r) {
+        busy = false;
+        if (r.ok && r.data) state = r.data.state;
+        else if (r.status === 429) msg = L.rate;
+        else if (r.data && r.data.error === 'too_many_friends') msg = L.tooMany;
+        else msg = L.error;
+        draw();
+      }).catch(function () {
+        busy = false;
+        msg = L.error;
+        draw();
+      });
+    }
+
+    function btn(text, cls, onclick) {
+      return h('button', { class: 'btn ' + (cls || ''), type: 'button', text: text, disabled: busy ? '' : null, onclick: onclick });
+    }
+
+    function draw() {
+      main.textContent = '';
+      if (!profile) {
+        document.title = L.none + ' · Daily Games';
+        main.appendChild(h('section', { class: 'card' }, [h('h2', { text: L.none }), h('p', { class: 'muted', text: L.noneText })]));
+        return;
+      }
+      document.title = profile.name + ' · Daily Games';
+      var kids = [];
+      if (state === null) {
+        kids.push(h('p', { class: 'muted', text: L.signIn }));
+        kids.push(Acct.signInSheet(signin, draw, true));
+      } else if (state === 'self') {
+        kids.push(h('div', { class: 'actions' }, [
+          h('span', { class: 'state wait', text: L.self }),
+          h('a', { class: 'btn sm', href: Acct.cabinetUrl(), text: L.cabinet }),
+          h('a', { class: 'btn sm', href: friendsUrl, text: L.myFriends })
+        ]));
+      } else if (state === 'friends') {
+        kids.push(h('div', { class: 'actions' }, [
+          h('span', { class: 'state', text: L.friends }),
+          h('a', { class: 'btn sm', href: friendsUrl, text: L.myFriends })
+        ]));
+      } else if (state === 'sent') {
+        kids.push(h('div', { class: 'actions' }, [
+          h('span', { class: 'state wait', text: L.sent }),
+          btn(L.cancel, 'sm', function () { act('/friends/remove', { id: profile.id }); })
+        ]));
+      } else if (state === 'incoming') {
+        kids.push(h('p', { text: L.incoming }));
+        kids.push(h('div', { class: 'actions' }, [
+          btn(L.accept, 'play', function () { act('/friends/respond', { id: profile.id, accept: true }); }),
+          btn(L.decline, '', function () { act('/friends/respond', { id: profile.id, accept: false }); })
+        ]));
+      } else {
+        kids.push(h('div', { class: 'actions' }, [btn(L.add, 'play', function () { act('/friends/request', { id: profile.id }); })]));
+      }
+      if (msg) kids.push(h('p', { class: 'banner bad', text: msg, style: 'margin-top:12px' }));
+      main.appendChild(h('section', { class: 'card' }, [
+        h('div', { class: 'profile', style: 'margin-bottom:16px' }, [
+          h('div', { class: 'bigavatar', 'aria-hidden': 'true', text: (profile.name.trim()[0] || '?').toUpperCase() }),
+          h('p', { class: 'pname', text: profile.name })
+        ])
+      ].concat(kids)));
+    }
+
+    function load() {
+      if (!/^[0-9a-f]{16}$/.test(pid)) {
+        profile = null;
+        return draw();
+      }
+      Acct.call('/profile?id=' + encodeURIComponent(pid)).then(function (r) {
+        if (r.ok && r.data && r.data.profile) {
+          profile = r.data.profile;
+          state = r.data.state;
+        } else {
+          profile = null;
+          if (r.status !== 404) msg = L.error;
+        }
+        draw();
+      }).catch(function () {
+        profile = null;
+        draw();
+      });
+    }
+
+    Acct.mountHeader($('acct'));
+    Acct.me();
+    var lastUser = !!Acct.cachedUser();
+    Acct.onChange(function () {
+      var now = !!Acct.cachedUser();
+      if (now !== lastUser) { lastUser = now; load(); }
+    });
+    load();
+  })();
+</script>
+</body>
+</html>
