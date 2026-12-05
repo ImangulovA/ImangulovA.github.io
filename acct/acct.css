@@ -85,6 +85,13 @@
   font: 700 14px var(--sans);
   cursor: pointer;
 }
+.acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.acct-btn:disabled { opacity: .5; cursor: default; }
+.acct-link {
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  font: 600 14px var(--sans); color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
 .acct-ok, .acct-err { margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .acct-err { color: #e0404a; font-weight: 600; }
 .acct-who {

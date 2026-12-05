@@ -26,6 +26,10 @@
       email: 'вы@example.com',
       send: 'Прислать ссылку',
       sent: 'Проверьте почту: мы отправили ссылку для входа на',
+      sentHint: 'Письмо придёт в течение минуты. Нет письма? Загляните в «Спам». Ссылка действует 15 минут.',
+      resend: 'Отправить ещё раз',
+      resent: 'Отправили ещё раз.',
+      other: 'Другой адрес',
       failed: 'Не получилось отправить. Попробуйте позже.',
       bad: 'Введите адрес почты',
       why: 'История и серии сохранятся на всех ваших устройствах.',
@@ -40,6 +44,10 @@
       email: 'you@example.com',
       send: 'Send link',
       sent: 'Check your inbox: we sent a sign-in link to',
+      sentHint: 'It should arrive within a minute. Nothing? Check your spam folder. The link works for 15 minutes.',
+      resend: 'Send again',
+      resent: 'Sent again.',
+      other: 'Use another address',
       failed: 'Could not send. Try again later.',
       bad: 'Enter an email address',
       why: 'Keeps your history and streaks on every device.',
@@ -164,7 +172,7 @@
     );
   }
   function signInEmail(email, link) {
-    var body = { email: email, return: location.href };
+    var body = { email: email, return: location.href, lang: LANG };
     if (link) body.link = true;
     return call('/auth/email/start', { method: 'POST', body: body })
       .then(function (r) {
@@ -278,7 +286,7 @@
     Object.keys(attrs || {}).forEach(function (k) {
       if (k === 'text') n.textContent = attrs[k];
       else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
-      else n.setAttribute(k, attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
     });
     (kids || []).forEach(function (c) {
       if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
@@ -371,6 +379,37 @@
     ];
     if (st.status === 'sent') {
       kids.push(h('p', { class: 'acct-ok' }, [T.sent + ' ', h('strong', { text: st.to })]));
+      kids.push(h('p', { class: 'acct-why acct-hint', text: st.resent ? T.resent + ' ' + T.sentHint : T.sentHint }));
+      kids.push(
+        h('div', { class: 'acct-row' }, [
+          h('button', {
+            class: 'acct-btn',
+            type: 'button',
+            text: T.resend,
+            disabled: st.resending ? '' : null,
+            onclick: function () {
+              st.resending = true;
+              redraw();
+              signInEmail(st.to).then(function (ok) {
+                st.resending = false;
+                st.resent = ok;
+                if (!ok) st.status = 'failed';
+                redraw();
+              });
+            }
+          }),
+          h('button', {
+            class: 'acct-link',
+            type: 'button',
+            text: T.other,
+            onclick: function () {
+              st.status = '';
+              st.resent = false;
+              redraw();
+            }
+          })
+        ])
+      );
     } else {
       var input = h('input', { type: 'email', autocomplete: 'email', placeholder: T.email, 'aria-label': 'email' });
       if (st.value) input.value = st.value;

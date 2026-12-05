@@ -163,6 +163,8 @@
   }
   .namebox { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 220px; }
   .namebox input { flex: 1; min-width: 160px; }
+  .namelabel { flex-basis: 100%; font-weight: 700; font-size: 14px; }
+  .namehint { flex-basis: 100%; margin: 0; }
   .saved { font-family: var(--mono); font-size: 12px; color: var(--good); font-weight: 700; align-self: center; }
 
   .list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
@@ -210,7 +212,7 @@
   footer { margin-top: 34px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; }
   footer a { color: var(--muted); text-decoration: underline; font-weight: 600; }
   [hidden] { display: none !important; }
-  .acct-signin-box .acct-why { display: none; } /* the card text says it already */
+  .acct-signin-box .acct-why:not(.acct-hint) { display: none; } /* the card text says it already */
 
   @media (max-width: 560px) {
     .title-block h1 { font-size: 25px; }
@@ -263,9 +265,11 @@
           <div class="profile">
             <div class="bigavatar" id="bigavatar"></div>
             <form class="namebox" id="nameform">
-              <input class="field" id="name" maxlength="60" autocomplete="nickname" />
+              <label class="namelabel" for="name" id="t-name-l">Ваше имя</label>
+              <input class="field" id="name" maxlength="40" autocomplete="nickname" />
               <button class="btn" type="submit" id="t-save">Сохранить</button>
               <span class="saved" id="saved" hidden></span>
+              <p class="muted small namehint" id="t-name-hint"></p>
             </form>
           </div>
         </section>
@@ -328,6 +332,8 @@
         outH: 'Sign in',
         outP: 'One sign-in keeps your history and streaks in every game and on every device. Without it everything still works, in this browser only.',
         save: 'Save',
+        nameL: 'Your name',
+        nameHint: 'Other players will see it in the results tables. Pick a name or nickname.',
         saved: 'saved',
         statsH: 'My games',
         cols: ['Game', 'Played', 'Finished', 'Streak', 'Best', 'Last played'],
@@ -373,6 +379,8 @@
         outH: 'Войдите',
         outP: 'Один вход, и история и серии будут во всех играх и на всех ваших устройствах. Без входа всё работает как раньше, но только в этом браузере.',
         save: 'Сохранить',
+        nameL: 'Ваше имя',
+        nameHint: 'Его увидят другие игроки в таблицах результатов. Можно имя или ник.',
         saved: 'сохранено',
         statsH: 'Мои игры',
         cols: ['Игра', 'Сыграно', 'Завершено', 'Серия', 'Рекорд', 'Последняя игра'],
@@ -418,7 +426,7 @@
   // ---- static text ----
   const txt = {
     't-title': L.title, 't-back': L.back, 't-loading': L.loading, 't-noapi-h': L.noapiH, 't-noapi-p': L.noapiP,
-    't-out-h': L.outH, 't-out-p': L.outP, 't-save': L.save, 't-stats-h': L.statsH, 't-stats-note': L.statsNote,
+    't-out-h': L.outH, 't-out-p': L.outP, 't-save': L.save, 't-name-l': L.nameL, 't-name-hint': L.nameHint, 't-stats-h': L.statsH, 't-stats-note': L.statsNote,
     't-ids-h': L.idsH, 't-dev-h': L.devH, logout: L.logout, logoutall: L.logoutAll, 't-data-h': L.dataH,
     't-data-p': L.dataP, export: L.export, 't-del-h': L.delH, 't-del-p': L.delP, delbtn: L.del, 't-foot': L.foot
   };
