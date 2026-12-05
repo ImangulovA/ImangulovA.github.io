@@ -216,6 +216,73 @@
   [hidden] { display: none !important; }
   .acct-signin-box .acct-why:not(.acct-hint) { display: none; } /* the card text says it already */
 
+  /* M26: row under the title: back link + icon buttons */
+  .subnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 22px; }
+  .subnav .navlink { margin: 0; }
+  .iconbar { display: flex; gap: 8px; }
+  .iconbtn {
+    width: 38px; height: 38px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: var(--border); border-radius: 9px;
+    background: var(--surface); color: var(--ink);
+    box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
+  }
+  .iconbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .iconbtn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
+  .iconbtn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .iconbtn:focus-visible, .chip:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+  /* M1: summary tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tile { border: var(--border); border-radius: 12px; background: var(--surface-2); padding: 10px 12px; min-width: 0; }
+  .tile .v { font: 800 26px/1.15 var(--mono); white-space: nowrap; }
+  .tile .l { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .sub-h { margin: 20px 0 10px; font-size: 15px; font-weight: 800; }
+
+  /* M2: activity heatmap, 16 weeks x Mon..Sun */
+  .heat-wrap { overflow-x: auto; padding-bottom: 2px; }
+  .heat {
+    --cell: 20px;
+    display: grid;
+    grid-template-columns: 24px repeat(16, var(--cell));
+    grid-template-rows: 16px repeat(7, var(--cell));
+    grid-auto-flow: column;
+    gap: 4px;
+    width: max-content;
+  }
+  .heat .mon { font: 600 11px var(--mono); color: var(--muted); white-space: nowrap; grid-row: 1; align-self: end; }
+  .heat .dow { font: 600 10px var(--mono); color: var(--muted); grid-column: 1; align-self: center; }
+  .hc { border-radius: 4px; background: var(--none); }
+  .hc[data-l='1'] { background: color-mix(in srgb, var(--good) 35%, var(--surface-2)); }
+  .hc[data-l='2'] { background: color-mix(in srgb, var(--good) 60%, var(--surface-2)); }
+  .hc[data-l='3'] { background: color-mix(in srgb, var(--good) 82%, var(--surface-2)); }
+  .hc[data-l='4'] { background: var(--good); }
+  .heat .hc.future { background: transparent; }
+  .heat .hc.today { box-shadow: inset 0 0 0 2px var(--ink); }
+  .heat .hc.sel { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+  .heat-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .legend { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+  .legend .hc { width: 14px; height: 14px; display: inline-block; }
+
+  /* M3: game chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .chip {
+    border: var(--border); border-radius: 999px; padding: 5px 12px;
+    background: var(--surface); color: var(--ink);
+    font: 700 13px var(--sans); cursor: pointer;
+  }
+  .chip .n { font-family: var(--mono); margin-left: 6px; color: var(--muted); }
+  .chip[aria-pressed='true'] { background: var(--accent); color: #111; border-color: #111; }
+  .chip[aria-pressed='true'] .n { color: #111; }
+  .gp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gp-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+
+  /* M16 */
+  .idmail { display: block; overflow-wrap: anywhere; }
+  .list li .idgrow { flex: 1 1 150px; }
+  .tag.off { background: var(--surface); color: var(--muted); border-color: var(--none); }
+
   @media (max-width: 560px) {
     .title-block h1 { font-size: 25px; }
     table.stats thead { display: none; }
@@ -227,6 +294,9 @@
     table.stats td[data-label]::before { content: attr(data-label); font: 600 12px var(--mono); color: var(--muted); }
     table.stats tr.total td[data-label]::before { color: #111; }
     table.stats td.gname { font-size: 16px; padding-bottom: 6px; justify-content: flex-start; gap: 6px; }
+    .tiles, .tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile .v { font-size: 22px; }
+    .heat { --cell: 14px; gap: 3px; grid-template-columns: 22px repeat(16, var(--cell)); }
   }
 </style>
 </head>
@@ -243,7 +313,20 @@
       </div>
     </header>
 
-    <a class="navlink" href="/" id="t-back">← Все игры</a>
+    <nav class="subnav">
+      <a class="navlink" href="/" id="t-back">← Все игры</a>
+      <div class="iconbar" id="iconbar" hidden>
+        <button class="iconbtn" type="button" id="ic-profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
+        </button>
+        <a class="iconbtn" id="ic-friends" href="/friends/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2 20.5c0-3.6 3.1-5.8 7-5.8s7 2.2 7 5.8" /><circle cx="17.5" cy="9" r="2.5" /><path d="M17.5 14.5c2.6 0 4.5 1.7 4.5 4.6" /></svg>
+        </a>
+        <button class="iconbtn" type="button" id="ic-out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+        </button>
+      </div>
+    </nav>
 
     <main class="grid">
       <div class="banner bad" id="error" role="alert" hidden></div>
@@ -264,6 +347,24 @@
 
       <div class="grid" id="in" hidden>
         <section class="card">
+          <h2 id="t-sum-h">Сводка</h2>
+          <div class="tiles" id="tiles"></div>
+          <h3 class="sub-h" id="t-heat-h">Активность за 16 недель</h3>
+          <div class="heat-wrap"><div class="heat" id="heat" role="img"></div></div>
+          <div class="heat-foot">
+            <span class="muted small" id="heatcap" aria-live="polite"></span>
+            <span class="legend" id="legend"></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 id="t-stats-h">Мои игры</h2>
+          <div class="chips" id="chips" role="group"></div>
+          <div id="gamepanel"></div>
+          <p class="muted small" id="t-stats-note"></p>
+        </section>
+
+        <section class="card" id="profilecard">
           <div class="profile">
             <div class="bigavatar" id="bigavatar"></div>
             <form class="namebox" id="nameform">
@@ -275,12 +376,6 @@
             </form>
           </div>
           <label class="hidebox"><input type="checkbox" id="hideres" /> <span><span id="t-hide-l"></span> <span class="saved" id="hidesaved" hidden></span><br /><span class="muted small" id="t-hide-p"></span></span></label>
-        </section>
-
-        <section class="card">
-          <h2 id="t-stats-h">Мои игры</h2>
-          <table class="stats" id="stats"></table>
-          <p class="muted small" id="t-stats-note"></p>
         </section>
 
         <section class="card">
@@ -368,6 +463,29 @@
         signedOutAll: 'Signed out on every device.',
         foot: 'Game data lives in this browser and, when you are signed in, in your account.',
         failed: 'Something went wrong. Try again.',
+        icProfile: 'Profile',
+        icFriends: 'Friends',
+        icOut: 'Sign out',
+        sumH: 'Overview',
+        tiles: ['games played', 'days in the game', 'day streak', 'best streak'],
+        heatH: 'Activity, last 16 weeks',
+        heatTotal: (n) => n + (n === 1 ? ' game' : ' games') + ' in 16 weeks',
+        heatAria: (n) => 'Activity heatmap: ' + n + ' games in the last 16 weeks',
+        dows: ['Mon', '', 'Wed', '', 'Fri', '', ''],
+        less: 'less',
+        moreL: 'more',
+        allGames: 'All games',
+        allTime: 'All time',
+        gTiles: ['played', 'solved', 'typical time', 'streak', 'best streak'],
+        play: 'Play',
+        connected: 'Connected',
+        notConnected: 'Not connected',
+        connect: 'Connect',
+        disconnect: 'Disconnect',
+        lastOne: 'This is your only sign-in method. Connect another one before disconnecting it.',
+        unlinkAsk: (p) => 'Disconnect ' + p + '? You will no longer be able to sign in with it.',
+        unlinked: (p) => p + ' disconnected.',
+        unlinkNA: 'Disconnecting is not available yet. Please try again later.',
         errors: {
           link: 'This sign-in link has expired or was already used. Request a new one below: links work for 15 minutes.',
           google: 'Could not sign in with Google. Please try again.',
@@ -417,6 +535,29 @@
         signedOutAll: 'Вы вышли на всех устройствах.',
         foot: 'Данные игр хранятся в этом браузере и, если вы вошли, в вашем аккаунте.',
         failed: 'Что-то пошло не так. Попробуйте ещё раз.',
+        icProfile: 'Профиль',
+        icFriends: 'Друзья',
+        icOut: 'Выйти',
+        sumH: 'Сводка',
+        tiles: ['игр сыграно', 'дней в игре', 'дней подряд', 'рекорд серии'],
+        heatH: 'Активность за 16 недель',
+        heatTotal: (n) => 'За 16 недель: ' + n + ' ' + plural(n, 'выпуск', 'выпуска', 'выпусков'),
+        heatAria: (n) => 'Тепловая карта активности: ' + n + ' ' + plural(n, 'выпуск', 'выпуска', 'выпусков') + ' за 16 недель',
+        dows: ['Пн', '', 'Ср', '', 'Пт', '', ''],
+        less: 'меньше',
+        moreL: 'больше',
+        allGames: 'Все игры',
+        allTime: 'За всё время',
+        gTiles: ['сыграно', 'решено', 'обычное время', 'серия', 'рекорд серии'],
+        play: 'Играть',
+        connected: 'Подключён',
+        notConnected: 'Не подключён',
+        connect: 'Подключить',
+        disconnect: 'Отключить',
+        lastOne: 'Это ваш единственный способ входа. Сначала подключите другой, потом этот можно отключить.',
+        unlinkAsk: (p) => 'Отключить вход через «' + p + '»? Войти этим способом больше не получится.',
+        unlinked: (p) => 'Вход через «' + p + '» отключён.',
+        unlinkNA: 'Отключение пока недоступно. Попробуйте позже.',
         errors: {
           link: 'Ссылка для входа устарела или уже использована. Запросите новую ниже: ссылка действует 15 минут.',
           google: 'Не получилось войти через Google. Попробуйте ещё раз.',
@@ -437,7 +578,22 @@
     't-ids-h': L.idsH, 't-dev-h': L.devH, logout: L.logout, logoutall: L.logoutAll, 't-data-h': L.dataH,
     't-data-p': L.dataP, export: L.export, 't-del-h': L.delH, 't-del-p': L.delP, delbtn: L.del, 't-foot': L.foot
   };
+  txt['t-sum-h'] = L.sumH;
+  txt['t-heat-h'] = L.heatH;
   for (const [id, t] of Object.entries(txt)) $(id).textContent = t;
+  for (const [id, t] of [['ic-profile', L.icProfile], ['ic-friends', L.icFriends], ['ic-out', L.icOut]]) {
+    $(id).title = t;
+    $(id).setAttribute('aria-label', t);
+  }
+  if (EN) $('ic-friends').href = '/friends/?lang=en';
+
+  function plural(n, one, few, many) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b === 1) return one;
+    if (b >= 2 && b <= 4) return few;
+    return many;
+  }
   document.title = L.title + ' · Daily Games';
   $('t-sub').textContent = fmtDate(new Date());
   if (EN) $('t-back').href = '/';
@@ -472,41 +628,215 @@
     $('notice').hidden = !msg;
   }
 
-  // ---- stats per game (localStorage after the pull-all merge) ----
-  function gameStats(game) {
-    const re = new RegExp('^' + game.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-?\\d+)$');
-    const days = [];
-    let played = 0, finished = 0, last = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const m = (localStorage.key(i) || '').match(re);
-      if (!m) continue;
-      const idx = Number(m[1]);
-      let o;
-      try { o = JSON.parse(localStorage.getItem(localStorage.key(i))); } catch (e) { continue; }
-      const n = normDay(game, o);
-      if (!n || !n.started) continue;
-      played += 1;
-      const when = o.updatedAt || o.finishedAt || o.startedAt || dateForDay(game.anchor, idx).getTime();
-      if (when > last) last = when;
-      if (!n.finished) continue;
-      finished += 1;
-      // Same "finished on which local day" as the platform's stats.js doneDay().
-      const doneIdx = typeof o.finishedAt === 'number' ? todayIndex(game.anchor, new Date(o.finishedAt)) : n.live ? idx : null;
-      days.push({ idx, doneIdx });
-    }
-    const s = computeStreak(days, todayIndex(game.anchor));
-    return { played, finished, current: s.current, max: s.max, last };
+  // ---- stats (localStorage after the pull-all merge) ----
+  // One pass over this browser's records; every number on the page comes from it.
+  // A "release" = one game's puzzle of one day index. "Played" = started (normDay).
+  const G0 = [2020, 0, 1]; // common day-index anchor for cross-game dates
+  const dayKey = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+
+  // Solved = finished and not given up / lost. Same rule as the results tables:
+  // platform results.js outcomeOf (gaveUp || won === false -> gave_up), krugozor
+  // and ru-catfishing always 'solved'.
+  function isSolved(game, o, n) {
+    if (!n.finished) return false;
+    if (game.kind === 'rucatfish' || game.id === 'krugozor-ru') return true;
+    const r = o.result || {};
+    return !(r.gaveUp || r.won === false);
   }
 
-  function renderStats() {
-    const t = $('stats');
-    t.innerHTML = '';
+  function collect() {
+    const recs = [];
+    for (const game of GAMES) {
+      const re = new RegExp('^' + game.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(-?\\d+)$');
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const m = k.match(re);
+        if (!m) continue;
+        const idx = Number(m[1]);
+        let o;
+        try { o = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+        const n = normDay(game, o);
+        if (!n || !n.started) continue;
+        const puzzleDate = dateForDay(game.anchor, idx);
+        // Date the release was played on: finish, else start, else last write, else its own date.
+        const when = o.finishedAt || o.startedAt || o.updatedAt || puzzleDate.getTime();
+        // Same "finished on which local day" as the platform's stats.js doneDay().
+        const doneIdx = !n.finished ? null : typeof o.finishedAt === 'number' ? todayIndex(game.anchor, new Date(o.finishedAt)) : n.live ? idx : null;
+        recs.push({
+          game, idx, o, n, doneIdx,
+          when: new Date(when),
+          last: o.updatedAt || o.finishedAt || o.startedAt || puzzleDate.getTime(),
+          solved: isSolved(game, o, n),
+          ms: game.kind === 'rucatfish' ? 0 : o.elapsedMs || (o.result && o.result.ms) || 0,
+          // cross-game streak: the puzzle's calendar date and the finish date on one axis
+          gIdx: todayIndex(G0, puzzleDate),
+          gDone: !n.finished ? null : typeof o.finishedAt === 'number' ? todayIndex(G0, new Date(o.finishedAt)) : n.live ? todayIndex(G0, puzzleDate) : null
+        });
+      }
+    }
+    return recs;
+  }
+
+  function median(a) {
+    if (!a.length) return 0;
+    const s = [...a].sort((x, y) => x - y);
+    const h = s.length >> 1;
+    return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+  }
+
+  function gameStats(game, recs) {
+    const mine = recs.filter((r) => r.game === game);
+    const s = computeStreak(mine.filter((r) => r.doneIdx !== null).map((r) => ({ idx: r.idx, doneIdx: r.doneIdx })), todayIndex(game.anchor));
+    const times = mine.filter((r) => r.solved && r.ms > 0).map((r) => r.ms);
+    return {
+      played: mine.length,
+      finished: mine.filter((r) => r.n.finished).length,
+      solved: mine.filter((r) => r.solved).length,
+      timed: game.kind !== 'rucatfish',
+      median: median(times),
+      current: s.current,
+      max: s.max,
+      last: mine.reduce((a, r) => Math.max(a, r.last), 0)
+    };
+  }
+
+  // M1: a calendar day counts for the overall streak when any game's puzzle of that
+  // date was finished on it or the next day (acct/streak.js rule, one axis for all games).
+  function overall(recs) {
+    const s = computeStreak(recs.filter((r) => r.gDone !== null).map((r) => ({ idx: r.gIdx, doneIdx: r.gDone })), todayIndex(G0));
+    return { played: recs.length, days: new Set(recs.map((r) => dayKey(r.when))).size, current: s.current, max: s.max };
+  }
+
+  function tile(v, l) {
     const h = Acct.h;
+    return h('div', { class: 'tile' }, [h('div', { class: 'v', text: String(v) }), h('div', { class: 'l', text: l })]);
+  }
+
+  function renderTiles(recs) {
+    const o = overall(recs);
+    const box = $('tiles');
+    box.innerHTML = '';
+    [o.played, o.days, o.current ? '🔥 ' + o.current : 0, o.max].forEach((v, i) => box.appendChild(tile(v, L.tiles[i])));
+  }
+
+  // M2: 16 weeks x Mon..Sun, last column = this week.
+  const WEEKS = 16;
+  function level(c) {
+    return c <= 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : c <= 4 ? 3 : 4;
+  }
+  function renderHeat(recs) {
+    const h = Acct.h;
+    const grid = $('heat');
+    grid.innerHTML = '';
+    const counts = new Map();
+    for (const r of recs) counts.set(dayKey(r.when), (counts.get(dayKey(r.when)) || 0) + 1);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (today.getDay() + 6) % 7; // Mon = 0
+    const y = today.getFullYear(), m = today.getMonth(), d0 = today.getDate() - dow - (WEEKS - 1) * 7;
+    const fmtShort = (d) => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' });
+    const fmtMon = (d) => d.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
+    let total = 0;
+    let lastLabelCol = -9;
+    let firstStart = WEEKS;
+    for (let i = 1; i < WEEKS * 7; i++) {
+      if (new Date(y, m, d0 + i).getDate() === 1) { firstStart = Math.floor(i / 7); break; }
+    }
+    L.dows.forEach((t, r) => grid.appendChild(h('span', { class: 'dow', style: 'grid-row:' + (r + 2), text: t })));
+    for (let c = 0; c < WEEKS; c++) {
+      for (let r = 0; r < 7; r++) {
+        const d = new Date(y, m, d0 + c * 7 + r); // calendar math, DST-safe
+        // month label on the week column holding the 1st; the first column gets
+        // its own month only when the next 1st is at least 3 columns away
+        if (d.getDate() === 1 || (c === 0 && r === 0 && firstStart >= 3)) {
+          if (c - lastLabelCol >= 3) {
+            grid.appendChild(h('span', { class: 'mon', style: 'grid-column:' + (c + 2) + ' / span 3', text: fmtMon(d) }));
+            lastLabelCol = c;
+          }
+        }
+        const style = 'grid-column:' + (c + 2) + ';grid-row:' + (r + 2);
+        if (d > today) {
+          grid.appendChild(h('span', { class: 'hc future', style }));
+          continue;
+        }
+        const n = counts.get(dayKey(d)) || 0;
+        total += n;
+        const tip = fmtShort(d) + ': ' + n;
+        grid.appendChild(h('span', { class: 'hc' + (d.getTime() === today.getTime() ? ' today' : ''), 'data-l': String(level(n)), 'data-tip': tip, title: tip, style }));
+      }
+    }
+    grid.setAttribute('aria-label', L.heatAria(total));
+    const cap = $('heatcap');
+    const base = L.heatTotal(total);
+    cap.textContent = base;
+    let sel = null;
+    const pick = (e) => {
+      const cell = e.target.closest && e.target.closest('.hc[data-tip]');
+      if (!cell) return;
+      if (sel) sel.classList.remove('sel');
+      sel = cell;
+      cell.classList.add('sel');
+      cap.textContent = cell.dataset.tip;
+    };
+    grid.onmouseover = pick;
+    grid.onclick = pick;
+    grid.onmouseleave = () => {
+      if (sel) sel.classList.remove('sel');
+      sel = null;
+      cap.textContent = base;
+    };
+    const lg = $('legend');
+    lg.innerHTML = '';
+    lg.appendChild(document.createTextNode(L.less));
+    for (let i = 0; i <= 4; i++) lg.appendChild(h('span', { class: 'hc', 'data-l': String(i), 'aria-hidden': 'true' }));
+    lg.appendChild(document.createTextNode(L.moreL));
+  }
+
+  // M3 + M4: chips per game (played count, desc), panel for the selected one.
+  let selGame = 'all';
+  function renderGames(recs) {
+    const h = Acct.h;
+    const rows = GAMES.map((g) => ({ g, s: gameStats(g, recs) }));
+    const chips = $('chips');
+    chips.innerHTML = '';
+    const played = rows.filter((r) => r.s.played > 0).sort((a, b) => b.s.played - a.s.played || b.s.last - a.s.last);
+    if (selGame !== 'all' && !played.some((r) => r.g.id === selGame)) selGame = 'all';
+    const chip = (id, label, n) =>
+      h('button', {
+        class: 'chip', type: 'button', 'aria-pressed': String(selGame === id),
+        onclick: () => { selGame = id; renderGames(recs); }
+      }, [label, n === null ? null : h('span', { class: 'n', text: String(n) })]);
+    chips.appendChild(chip('all', L.allGames, recs.length));
+    for (const { g, s } of played) chips.appendChild(chip(g.id, g.icon + ' ' + g.name, s.played));
+
+    const panel = $('gamepanel');
+    panel.innerHTML = '';
+    if (selGame === 'all') {
+      panel.appendChild(statsTable(rows));
+      return;
+    }
+    const { g, s } = played.find((r) => r.g.id === selGame);
+    panel.appendChild(
+      h('div', { class: 'gp-head' }, [
+        h('h3', { text: g.icon + ' ' + g.name + ' · ' + L.allTime }),
+        h('a', { class: 'btn sm play', href: g.base, text: L.play })
+      ])
+    );
+    const vals = [[s.played, L.gTiles[0]], [s.solved, L.gTiles[1]]];
+    if (s.timed) vals.push([s.median ? DailyGames.fmtTime(s.median) : L.never, L.gTiles[2]]);
+    vals.push([s.current ? '🔥 ' + s.current : 0, L.gTiles[3]], [s.max, L.gTiles[4]]);
+    const box = h('div', { class: 'tiles' + (vals.length === 5 ? ' five' : '') });
+    vals.forEach(([v, l]) => box.appendChild(tile(v, l)));
+    panel.appendChild(box);
+  }
+
+  function statsTable(rows) {
+    const h = Acct.h;
+    const t = h('table', { class: 'stats', id: 'stats' });
     t.appendChild(h('thead', {}, [h('tr', {}, L.cols.map((c) => h('th', { text: c })))]));
     const body = h('tbody');
     const tot = { played: 0, finished: 0, current: 0, max: 0, last: 0 };
-    const rows = GAMES.map((g) => ({ g, s: gameStats(g) }));
-    rows.sort((a, b) => b.s.last - a.s.last);
+    rows = [...rows].sort((a, b) => b.s.last - a.s.last);
     for (const { g, s } of rows) {
       tot.played += s.played;
       tot.finished += s.finished;
@@ -535,6 +865,14 @@
       ])
     );
     t.appendChild(body);
+    return t;
+  }
+
+  function renderStats() {
+    const recs = collect();
+    renderTiles(recs);
+    renderHeat(recs);
+    renderGames(recs);
   }
 
   // ---- account sections ----
@@ -555,23 +893,62 @@
     if (document.activeElement !== nameEl) nameEl.value = m.user.name || '';
     $('hideres').checked = !!m.hideInResults;
 
+    // M16: every provider with «Подключён · Отключить» or «Подключить».
     const ids = $('ids');
     ids.innerHTML = '';
-    for (const i of m.identities || []) {
-      ids.appendChild(
-        h('li', {}, [
-          h('span', { class: 'prov', text: i.provider === 'google' ? L.google : i.provider === 'email' ? L.email : i.provider }),
-          h('span', { class: 'grow muted', text: i.email || '' })
-        ])
-      );
+    const idents = m.identities || [];
+    const provName = (p) => (p === 'google' ? L.google : p === 'email' ? L.email : p);
+    const provs = ['google', 'email'];
+    for (const i of idents) if (!provs.includes(i.provider)) provs.push(i.provider);
+    const lastOne = idents.length <= 1;
+    for (const p of provs) {
+      const linked = idents.filter((i) => i.provider === p);
+      if (linked.length) {
+        for (const i of linked) {
+          ids.appendChild(
+            h('li', {}, [
+              h('span', { class: 'grow idgrow' }, [
+                h('span', { class: 'prov', text: provName(p) }),
+                i.email ? h('span', { class: 'muted small idmail', text: i.email }) : null
+              ]),
+              h('span', { class: 'tag', text: L.connected }),
+              h('button', {
+                class: 'btn sm',
+                type: 'button',
+                text: L.disconnect,
+                disabled: lastOne ? '' : null,
+                title: lastOne ? L.lastOne : null,
+                onclick: () => unlink(p, provName(p))
+              })
+            ])
+          );
+        }
+      } else {
+        ids.appendChild(
+          h('li', {}, [
+            h('span', { class: 'prov', text: provName(p) }),
+            h('span', { class: 'grow' }, [h('span', { class: 'tag off', text: L.notConnected })]),
+            h('button', {
+              class: 'btn sm',
+              type: 'button',
+              text: L.connect,
+              onclick: () => {
+                if (p === 'google') return Acct.signInGoogle(true);
+                linkState.open = true;
+                renderIn(m);
+                const f = document.querySelector('#linkmore input');
+                if (f) f.focus();
+              }
+            })
+          ])
+        );
+      }
     }
     const more = $('linkmore');
     more.innerHTML = '';
-    const has = (p) => (m.identities || []).some((i) => i.provider === p);
-    const actions = h('div', { class: 'actions' });
-    if (!has('google')) actions.appendChild(h('button', { class: 'btn', text: L.linkGoogle, onclick: () => Acct.signInGoogle(true) }));
-    more.appendChild(actions);
-    if (!has('email')) {
+    if (lastOne && idents.length) more.appendChild(h('p', { class: 'muted small', text: L.lastOne }));
+    const has = (p) => idents.some((i) => i.provider === p);
+    if (!has('email') && (linkState.open || linkState.status === 'sent')) {
       if (linkState.status === 'sent') {
         more.appendChild(h('p', { class: 'small' }, [L.linkSent + ' ', h('strong', { text: linkState.to })]));
       } else {
@@ -620,8 +997,21 @@
     }
   }
 
+  async function unlink(provider, label) {
+    if (!confirm(L.unlinkAsk(label))) return;
+    const r = await Acct.call('/identities/unlink', { method: 'POST', body: { provider } }).catch(() => null);
+    if (r && r.ok && r.data && r.data.ok) {
+      notice(L.unlinked(label));
+      return load();
+    }
+    if (r && r.data && r.data.error === 'last_identity') return notice(L.lastOne);
+    if (r && (r.status === 404 || r.status === 405 || !r.json)) return notice(L.unlinkNA);
+    notice(L.failed);
+  }
+
   function show(which) {
     for (const id of ['loading', 'noapi', 'out', 'in']) $(id).hidden = id !== which;
+    $('iconbar').hidden = which !== 'in';
   }
 
   const signinState = {};
@@ -670,6 +1060,15 @@
     $('hidesaved').textContent = '✓ ' + L.saved;
     $('hidesaved').hidden = false;
     setTimeout(() => ($('hidesaved').hidden = true), 2000);
+  });
+  $('ic-profile').addEventListener('click', () => {
+    $('profilecard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('name').focus({ preventScroll: true });
+  });
+  $('ic-out').addEventListener('click', async () => {
+    await Acct.signOut(false);
+    notice(L.signedOut);
+    load();
   });
   $('logout').addEventListener('click', async () => {
     await Acct.signOut(false);
