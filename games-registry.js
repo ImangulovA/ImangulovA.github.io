@@ -135,7 +135,7 @@
 
   function dateForDay(anchor, idx) {
     const [y, m, d] = anchor;
-    return new Date(new Date(y, m, d).getTime() + idx * MS_PER_DAY);
+    return new Date(y, m, d + idx); // calendar arithmetic, DST-safe (s-dq2)
   }
 
   function fmtTime(ms) {
