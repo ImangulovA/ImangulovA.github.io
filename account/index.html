@@ -165,6 +165,8 @@
   .namebox input { flex: 1; min-width: 160px; }
   .namelabel { flex-basis: 100%; font-weight: 700; font-size: 14px; }
   .namehint { flex-basis: 100%; margin: 0; }
+  .hidebox { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; cursor: pointer; }
+  .hidebox input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); flex-shrink: 0; }
   .saved { font-family: var(--mono); font-size: 12px; color: var(--good); font-weight: 700; align-self: center; }
 
   .list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
@@ -272,6 +274,7 @@
               <p class="muted small namehint" id="t-name-hint"></p>
             </form>
           </div>
+          <label class="hidebox"><input type="checkbox" id="hideres" /> <span><span id="t-hide-l"></span> <span class="saved" id="hidesaved" hidden></span><br /><span class="muted small" id="t-hide-p"></span></span></label>
         </section>
 
         <section class="card">
@@ -334,6 +337,8 @@
         save: 'Save',
         nameL: 'Your name',
         nameHint: 'Other players will see it in the results tables. Pick a name or nickname.',
+        hideL: 'Hide me in the results tables',
+        hideP: 'Your results still count, but your row shows as "Anonymous" instead of your name.',
         saved: 'saved',
         statsH: 'My games',
         cols: ['Game', 'Played', 'Finished', 'Streak', 'Best', 'Last played'],
@@ -381,6 +386,8 @@
         save: 'Сохранить',
         nameL: 'Ваше имя',
         nameHint: 'Его увидят другие игроки в таблицах результатов. Можно имя или ник.',
+        hideL: 'Не показывать меня в таблицах результатов',
+        hideP: 'Результаты по-прежнему учитываются, но вместо имени в строке будет «Аноним».',
         saved: 'сохранено',
         statsH: 'Мои игры',
         cols: ['Игра', 'Сыграно', 'Завершено', 'Серия', 'Рекорд', 'Последняя игра'],
@@ -426,7 +433,7 @@
   // ---- static text ----
   const txt = {
     't-title': L.title, 't-back': L.back, 't-loading': L.loading, 't-noapi-h': L.noapiH, 't-noapi-p': L.noapiP,
-    't-out-h': L.outH, 't-out-p': L.outP, 't-save': L.save, 't-name-l': L.nameL, 't-name-hint': L.nameHint, 't-stats-h': L.statsH, 't-stats-note': L.statsNote,
+    't-out-h': L.outH, 't-out-p': L.outP, 't-save': L.save, 't-name-l': L.nameL, 't-name-hint': L.nameHint, 't-hide-l': L.hideL, 't-hide-p': L.hideP, 't-stats-h': L.statsH, 't-stats-note': L.statsNote,
     't-ids-h': L.idsH, 't-dev-h': L.devH, logout: L.logout, logoutall: L.logoutAll, 't-data-h': L.dataH,
     't-data-p': L.dataP, export: L.export, 't-del-h': L.delH, 't-del-p': L.delP, delbtn: L.del, 't-foot': L.foot
   };
@@ -546,6 +553,7 @@
     $('bigavatar').textContent = m.user.initial || '?';
     const nameEl = $('name');
     if (document.activeElement !== nameEl) nameEl.value = m.user.name || '';
+    $('hideres').checked = !!m.hideInResults;
 
     const ids = $('ids');
     ids.innerHTML = '';
@@ -649,6 +657,19 @@
     $('saved').hidden = false;
     setTimeout(() => ($('saved').hidden = true), 2000);
     load();
+  });
+  $('hideres').addEventListener('change', async (e) => {
+    const box = e.target;
+    box.disabled = true;
+    const r = await Acct.call('/me', { method: 'POST', body: { hideInResults: box.checked } }).catch(() => null);
+    box.disabled = false;
+    if (!r || !r.ok) {
+      box.checked = !box.checked;
+      return notice(L.failed);
+    }
+    $('hidesaved').textContent = '✓ ' + L.saved;
+    $('hidesaved').hidden = false;
+    setTimeout(() => ($('hidesaved').hidden = true), 2000);
   });
   $('logout').addEventListener('click', async () => {
     await Acct.signOut(false);
