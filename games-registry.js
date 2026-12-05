@@ -87,7 +87,7 @@
       tagline: 'Guess the Wikipedia article from its categories. (Russian)',
       icon: '🎣',
       base: '/ru-catfishing/',
-      anchor: [2026, 5, 4],
+      anchor: [2026, 5, 30], // = BASE in game-designer/app/src/lib/days/index.js
       prefix: 'rucatfish_day',
       kind: 'rucatfish',
       shareTitle: 'Русский Catfishing'
