@@ -793,17 +793,21 @@
   }
 
   // M3 + M4: chips per game (played count, desc), panel for the selected one.
-  let selGame = 'all';
+  // Default (null) = the most played game; 'all' only when nothing is played yet.
+  let selGame = null;
   function renderGames(recs) {
     const h = Acct.h;
     const rows = GAMES.map((g) => ({ g, s: gameStats(g, recs) }));
     const chips = $('chips');
     chips.innerHTML = '';
     const played = rows.filter((r) => r.s.played > 0).sort((a, b) => b.s.played - a.s.played || b.s.last - a.s.last);
-    if (selGame !== 'all' && !played.some((r) => r.g.id === selGame)) selGame = 'all';
+    // Not stored until the player clicks a chip: the first render may run on an
+    // empty local copy, before the account history arrives.
+    let cur = selGame ?? (played.length ? played[0].g.id : 'all');
+    if (cur !== 'all' && !played.some((r) => r.g.id === cur)) cur = 'all';
     const chip = (id, label, n) =>
       h('button', {
-        class: 'chip', type: 'button', 'aria-pressed': String(selGame === id),
+        class: 'chip', type: 'button', 'aria-pressed': String(cur === id),
         onclick: () => { selGame = id; renderGames(recs); }
       }, [label, n === null ? null : h('span', { class: 'n', text: String(n) })]);
     chips.appendChild(chip('all', L.allGames, recs.length));
@@ -811,11 +815,12 @@
 
     const panel = $('gamepanel');
     panel.innerHTML = '';
-    if (selGame === 'all') {
-      panel.appendChild(statsTable(rows));
+    if (cur === 'all') {
+      // Hide games with nothing played; a brand-new player still sees the full list.
+      panel.appendChild(statsTable(played.length ? played : rows));
       return;
     }
-    const { g, s } = played.find((r) => r.g.id === selGame);
+    const { g, s } = played.find((r) => r.g.id === cur);
     panel.appendChild(
       h('div', { class: 'gp-head' }, [
         h('h3', { text: g.icon + ' ' + g.name + ' · ' + L.allTime }),
