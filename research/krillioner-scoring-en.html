@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Kilauea paid £500,000 and Chimborazo a million: how Krillioner priced rarity, and what we changed</title>
+<meta name="description" content="How the game Who Wants to Be a Krillioner? priced the rarity of answers, why Kilauea paid £500,000 and Chimborazo a million, and what we changed on 29 December 2026.">
+<meta property="og:title" content="Why Kilauea paid £500,000 and Chimborazo a million: how Krillioner priced rarity, and what we changed">
+<meta property="og:description" content="How the game Who Wants to Be a Krillioner? priced the rarity of answers, why Kilauea paid £500,000 and Chimborazo a million, and what we changed on 29 December 2026.">
+<style>
+:root{--bg:#fafbfc;--card:#fff;--border:#e4e6ea;--text:#1a1a2e;--muted:#4a5568;--dim:#718096;--accent:#1769d6;--hl:#fff7e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0e1a;--card:#151d30;--border:#1e293b;--text:#e2e8f0;--muted:#a3b1c6;--dim:#7c8ba1;--accent:#5aa2ff;--hl:#2a2410}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:17px}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--border);padding:40px 0 28px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-bottom:22px}
+.nav a{text-decoration:none}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0}
+.dateline{color:var(--dim);margin:12px 0 0;font-size:15px}
+main{padding:12px 0 64px}
+h2{font-size:23px;line-height:1.25;margin:44px 0 12px;letter-spacing:-.01em}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+blockquote{margin:0 0 16px;padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+blockquote p{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.math{overflow-x:auto;overflow-y:hidden;margin:6px 0 16px;padding:6px 0}
+math{font-size:1.08em}
+p .katex,li .katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:bottom;scrollbar-width:thin}
+.table-wrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:0}
+sup.footnote-ref{font-size:.7em;line-height:0}
+sup.footnote-ref a{text-decoration:none}
+.footnotes{font-size:14px;color:var(--muted);border-top:1px solid var(--border);margin-top:8px;padding-top:12px}
+.footnotes li{margin:6px 0;overflow-wrap:anywhere}
+.footnotes li:target,.footnote-ref a:target{background:var(--hl)}
+footer{border-top:1px solid var(--border);color:var(--dim);font-size:13px;padding:22px 0 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav class="nav"><a href="/research/">← Research</a><a href="krillioner-scoring.html" hreflang="ru">Читать по-русски</a><a href="/krillioner">Play Krillioner</a></nav>
+<h1>Why Kilauea paid £500,000 and Chimborazo a million: how Krillioner priced rarity, and what we changed</h1>
+<p class="dateline">29 December 2026. Sections 1-7: how it worked until 28 December; sections 8-12: what changed on 29 December.</p>
+</div></header>
+<main class="wrap">
+<p>On 25 December, in the prompt &quot;Name a mountain or a peak&quot;, you could type &quot;Kilauea&quot; and get £500,000, or you could type &quot;Chimborazo&quot; and get a million. Kilauea is an active volcano in Hawaii, and its article in the Russian Wikipedia gets about as many views over a year as the article on Chimborazo (median 891 views a month against 1,246.5)<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup>. Under Kilauea the game wrote &quot;~0.1%&quot;, under Chimborazo &quot;under 0.1%&quot;. The price differs by a factor of two, and the difference in rarity is invisible to the eye.</p>
+<p>Players sent in several stories like this, and all of them are fair: the scale really did behave strangely. Below I go through exactly how it was built, with all the formulas, and show where it rested on a measurement and where on my guess. In the second part (sections 8-12) I describe what we changed.</p>
+<h2>In short</h2>
+<ol>
+<li>Every answer in the game has a score <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>: the share of players who would write it. The step and the money depend only on <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> (and on whether the answer is golden).</li>
+<li>For answers on the list, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> was set in advance: on most days as an &quot;eyeball&quot; estimate by a language model, on one day (21 Dec) as a blend of Wikipedia page views and 240 &quot;recall lists&quot; from three models.</li>
+<li>For an answer outside the list, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> was set by a robot judge choosing one of three rarity labels: 0.2%, 0.13% or 0.05%. That gave £250,000, £500,000 or £1,000,000.</li>
+<li>The two scales, the list and the judge, knew nothing about each other. All the paradoxes come from that.</li>
+</ol>
+<h2>1. The ladder: share of players, step, pounds</h2>
+<p>The amounts come from the Russian version of &quot;Who Wants to Be a Millionaire?&quot; of 1999-2005: £100, £200, £300, £500, £1,000, £2,000, £4,000, £8,000, £16,000, £32,000, £64,000, £125,000, £250,000, £500,000, £1,000,000<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup>. The Russian site shows the same numbers in roubles. The British version has the same numbers in pounds<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup>.</p>
+<p>The idea of the ladder: each next step is about <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>0.2</mn></msup><mo>≈</mo><mn>1.585</mn></mrow><annotation encoding="application/x-tex">10^{0.2} \approx 1.585</annotation></semantics></math></span> times rarer than the previous one<sup class="footnote-ref"><a href="#fn4" id="fnref4">[4]</a></sup>. If an answer is written by a share <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> of players, its step is</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">clamp</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mrow><mo fence="true">⌊</mo><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>s</mi><mo fence="true">⌋</mo></mrow><mo separator="true">,</mo><mtext> </mtext><mn>1</mn><mo separator="true">,</mo><mtext> </mtext><mn>15</mn><mo fence="true">)</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">k(s) = \operatorname{clamp}\left(\left\lfloor -5 \log_{10} s \right\rfloor,\ 1,\ 15\right).</annotation></semantics></math></span></div>
+<p>For example, for Angara with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0076</mn></mrow><annotation encoding="application/x-tex">s = 0.0076</annotation></semantics></math></span>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>0.0076</mn><mo>=</mo><mo>−</mo><mn>5</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>2.119</mn><mo stretchy="false">)</mo><mo>=</mo><mn>10.6</mn></mrow><annotation encoding="application/x-tex">-5 \log_{10} 0.0076 = -5 \times (-2.119) = 10.6</annotation></semantics></math></span>, step 10, £32,000<sup class="footnote-ref"><a href="#fn5" id="fnref5">[5]</a></sup>.</p>
+<p>In the code the formula is written as a table of rounded lower bounds (<code>RARE_FLOORS</code>), and the two disagree exactly at the boundaries: a share of exactly <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.001</mn></mrow><annotation encoding="application/x-tex">0.001</annotation></semantics></math></span> gives step 15 by the formula (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>0.001</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">-5 \log_{10} 0.001 = 15</annotation></semantics></math></span>) and step 14 by the table. The game uses the table<sup class="footnote-ref"><a href="#fn6" id="fnref6">[6]</a></sup>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span></th>
+<th>Pounds</th>
+<th>Share by the game's table</th>
+<th>Roughly &quot;1 in N&quot; (at the lower bound)</th>
+<th>Lower bound by the formula, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-(k+1)/5}</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>£100</td>
+<td>from 40%</td>
+<td>1 in 2.5</td>
+<td>39.8%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>£200</td>
+<td>25%..40%</td>
+<td>1 in 4</td>
+<td>25.1%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>£300</td>
+<td>16%..25%</td>
+<td>1 in 6</td>
+<td>15.8%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>£500</td>
+<td>10%..16%</td>
+<td>1 in 10</td>
+<td>10.0%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>£1,000</td>
+<td>6.3%..10%</td>
+<td>1 in 16</td>
+<td>6.31%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>£2,000</td>
+<td>4%..6.3%</td>
+<td>1 in 25</td>
+<td>3.98%</td>
+</tr>
+<tr>
+<td>7</td>
+<td>£4,000</td>
+<td>2.5%..4%</td>
+<td>1 in 40</td>
+<td>2.51%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>£8,000</td>
+<td>1.6%..2.5%</td>
+<td>1 in 63</td>
+<td>1.58%</td>
+</tr>
+<tr>
+<td>9</td>
+<td>£16,000</td>
+<td>1%..1.6%</td>
+<td>1 in 100</td>
+<td>1.00%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>£32,000</td>
+<td>0.63%..1%</td>
+<td>1 in 159</td>
+<td>0.631%</td>
+</tr>
+<tr>
+<td>11</td>
+<td>£64,000</td>
+<td>0.4%..0.63%</td>
+<td>1 in 250</td>
+<td>0.398%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>£125,000</td>
+<td>0.25%..0.4%</td>
+<td>1 in 400</td>
+<td>0.251%</td>
+</tr>
+<tr>
+<td>13</td>
+<td>£250,000</td>
+<td>0.16%..0.25%</td>
+<td>1 in 625</td>
+<td>0.158%</td>
+</tr>
+<tr>
+<td>14</td>
+<td>£500,000</td>
+<td>0.1%..0.16%</td>
+<td>1 in 1,000</td>
+<td>0.100%</td>
+</tr>
+<tr>
+<td>15</td>
+<td>£1,000,000</td>
+<td>under 0.1%</td>
+<td>rarer than 1 in 1,000</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The &quot;1 in N&quot; column is computed as <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mtext>lower bound</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N = 1 / (\text{lower bound})</annotation></semantics></math></span>, for example for step 14: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>0.001</mn><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">1 / 0.001 = 1000</annotation></semantics></math></span>.</p>
+<p><strong>How sensitive the money is to an error in the share.</strong> From step 5 on, the money doubles at every step (the only exception: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>125</mn><mtext> </mtext><mn>000</mn><mi mathvariant="normal">/</mi><mn>64</mn><mtext> </mtext><mn>000</mn><mo>=</mo><mn>1.95</mn></mrow><annotation encoding="application/x-tex">125\,000 / 64\,000 = 1.95</annotation></semantics></math></span>), while the share is divided by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.585</mn></mrow><annotation encoding="application/x-tex">1.585</annotation></semantics></math></span>. So in this region</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>pounds</mtext><mo>∝</mo><msup><mi>s</mi><mrow><mo>−</mo><mi>α</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><mi>α</mi><mo>=</mo><mfrac><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>2</mn></mrow><mn>0.2</mn></mfrac><mo>=</mo><mfrac><mn>0.30103</mn><mn>0.2</mn></mfrac><mo>=</mo><mn>1.505.</mn></mrow><annotation encoding="application/x-tex">\text{pounds} \propto s^{-\alpha},\qquad \alpha = \frac{\log_{10} 2}{0.2} = \frac{0.30103}{0.2} = 1.505.</annotation></semantics></math></span></div>
+<p>An answer 10 times rarer is worth <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^{5} = 32</annotation></semantics></math></span> times more (10 times in share = 5 steps). The flip side: an error of a factor of 3 in the estimated share moves an answer by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>3</mn><mo>=</mo><mn>2.4</mn></mrow><annotation encoding="application/x-tex">5 \log_{10} 3 = 2.4</annotation></semantics></math></span> steps, which changes the payout by about <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>2.4</mn></msup><mo>≈</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2^{2.4} \approx 5</annotation></semantics></math></span> times. With a ladder like this, accuracy on the upper steps decides everything, and that is exactly where it is hardest to measure (section 6.7).</p>
+<h2>2. Where the shares of listed answers came from</h2>
+<p>Each Rarest-mode prompt stores a list of several dozen answers, each with a share <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>. The assembly rules<sup class="footnote-ref"><a href="#fn7" id="fnref7">[7]</a></sup>: the sum of shares in a prompt is at most 0.95 (the remainder is left for answers that are not on the list), and every prompt must have at least one answer in each band of steps 1-3, 4-8, 9-12, 13-15<sup class="footnote-ref"><a href="#fn8" id="fnref8">[8]</a></sup>. For days 0-12, Rarest mode has 91 prompts and 5,929 answers; the sum of shares per prompt runs from 0.575 to 0.931, median 0.91<sup class="footnote-ref"><a href="#fn9" id="fnref9">[9]</a></sup>.</p>
+<p><strong>Days 0 and 2-12: an &quot;eyeball&quot; estimate.</strong> The shares were set by a language model (Claude) that assembled each day following the plan <code>PLAN_DAYS_3_12.md</code>; the day generators say so directly: &quot;Shares are eyeball estimates (unverified)&quot;<sup class="footnote-ref"><a href="#fn10" id="fnref10">[10]</a></sup>. The start screen puts it this way: &quot;There are not many real people in the game yet, so the distribution of guesses is estimated by robot judges. We hope this changes soon!&quot;<sup class="footnote-ref"><a href="#fn11" id="fnref11">[11]</a></sup></p>
+<p><strong>Day 1 (21 Dec): a blend of two signals.</strong> For this day I did a separate study<sup class="footnote-ref"><a href="#fn12" id="fnref12">[12]</a></sup>. We measured what psychology calls category norms: how often people name an example when given a category (&quot;river&quot;, &quot;country&quot;)<sup class="footnote-ref"><a href="#fn13" id="fnref13">[13]</a></sup>. The quantity we need is the share of players who will <em>write</em> an answer within 30 seconds. Fame only bounds it from above: many people have heard of the Angara, and few think of it first.</p>
+<p>Two signals:</p>
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span>: the median monthly page views of the article on ru.wikipedia over 12 months (the behaviour of live people);</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mo stretchy="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\overline{pos}</annotation></semantics></math></span>: the mean position of the answer in 240 &quot;free lists&quot; (3 models × 2 prompt variants × 40 calls, 15 answers each in recall order; if the answer is absent, position 16).</li>
+</ul>
+<p>They are normalised and averaged:</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>V</mi><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>min</mi><mo>⁡</mo></msub></mrow><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>max</mi><mo>⁡</mo></msub><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>min</mi><mo>⁡</mo></msub></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>l</mi><mo>=</mo><mfrac><mrow><mn>16</mn><mo>−</mo><mover accent="true"><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mo stretchy="true">‾</mo></mover></mrow><mn>15</mn></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>F</mi><mo>=</mo><mfrac><mrow><mi>w</mi><mo>+</mo><mi>l</mi></mrow><mn>2</mn></mfrac><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">w = \frac{\log_{10} V - \log_{10} V_{\min}}{\log_{10} V_{\max} - \log_{10} V_{\min}},\qquad l = \frac{16 - \overline{pos}}{15},\qquad F = \frac{w + l}{2},</annotation></semantics></math></span></div>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>+</mo><mi>F</mi><mtext> </mtext><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>TOP</mtext></msub><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>MIN</mtext></msub><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>=</mo><mn>0.0005</mn><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\log_{10} s_{\text{raw}} = \log_{10} S_{\text{MIN}} + F\,\bigl(\log_{10} S_{\text{TOP}} - \log_{10} S_{\text{MIN}}\bigr),\qquad S_{\text{MIN}} = 0.0005,</annotation></semantics></math></span></div>
+<p>and if the sum of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext>raw</mtext></msub></mrow><annotation encoding="application/x-tex">s_{\text{raw}}</annotation></semantics></math></span> over a prompt exceeds 0.95, all shares are multiplied by <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mi mathvariant="normal">/</mi><mo>∑</mo><msub><mi>s</mi><mtext>raw</mtext></msub></mrow><annotation encoding="application/x-tex">0.95 / \sum s_{\text{raw}}</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn5" id="fnref5:1">[5:1]</a></sup>.</p>
+<p>An example from the pilot, the Angara in the prompt &quot;Name a river of Russia&quot;: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false">(</mo><mn>3.826</mn><mo>−</mo><mn>2.910</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>4.415</mn><mo>−</mo><mn>2.910</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">w = (3.826 - 2.910) / (4.415 - 2.910) = 0.61</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mo stretchy="false">(</mo><mn>16</mn><mo>−</mo><mn>12.28</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>15</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">l = (16 - 12.28)/15 = 0.25</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.61</mn><mo>+</mo><mn>0.25</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>0.43</mn></mrow><annotation encoding="application/x-tex">F = (0.61 + 0.25)/2 = 0.43</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><mo>−</mo><mn>3.301</mn><mo>+</mo><mn>0.43</mn><mo>×</mo><mn>3.093</mn><mo>=</mo><mo>−</mo><mn>1.977</mn></mrow><annotation encoding="application/x-tex">\log_{10} s_{\text{raw}} = -3.301 + 0.43 \times 3.093 = -1.977</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><mn>1.06</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">s_{\text{raw}} = 1.06\%</annotation></semantics></math></span>; multiplier <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.95</mn><mi mathvariant="normal">/</mi><mn>1.319</mn><mo>=</mo><mn>0.720</mn></mrow><annotation encoding="application/x-tex">0.95 / 1.319 = 0.720</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1.06</mn><mi mathvariant="normal">%</mi><mo>×</mo><mn>0.720</mn><mo>=</mo><mn>0.76</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">s = 1.06\% \times 0.720 = 0.76\%</annotation></semantics></math></span>, step 10<sup class="footnote-ref"><a href="#fn5" id="fnref5:2">[5:2]</a></sup>.</p>
+<p>The same study records the main risk: both signals are indirect, they give the order of answers more reliably than absolute numbers, and language models are noticeably narrower than people in the spread of their answers (Santurkar et al., 2023<sup class="footnote-ref"><a href="#fn14" id="fnref14">[14]</a></sup>). Similar games live with the same problem: in Krillion the rarity of some prompts is computed from a &quot;familiarity database&quot;, and for the rest it is &quot;a combination of LLM assistance and a manual pass&quot;<sup class="footnote-ref"><a href="#fn15" id="fnref15">[15]</a></sup>; in Wonderhop &quot;each question comes with a list of answers and an estimate of the share of people who give each one&quot;<sup class="footnote-ref"><a href="#fn16" id="fnref16">[16]</a></sup>.</p>
+<p><strong>Live data never got connected.</strong> The design had smoothing of the shares with real answers, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>s</mi><mo>^</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>k</mi><mtext> </mtext><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat s = (n + k\,p)/(N + k)</annotation></semantics></math></span> with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">k = 200</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn17" id="fnref17">[17]</a></sup>, but in the first version this step was ruled out of scope (&quot;<code>GET /freq</code> is out of scope&quot;)<sup class="footnote-ref"><a href="#fn18" id="fnref18">[18]</a></sup>, and until 28 Dec the shares were never updated from player answers.</p>
+<h2>3. An answer outside the list: the judge</h2>
+<p>If the answer is not on the list (allowing for synonyms and typos), it is rated by the judge: a language model behind a Cloudflare Worker. The fast Qwen model is asked first; if it rejects the answer in Russian, Claude Sonnet looks at it again<sup class="footnote-ref"><a href="#fn19" id="fnref19">[19]</a></sup>. The judge decides two things: whether the answer fits the prompt, and how rare it is. The verdict is saved in a cache keyed by the pair &quot;prompt, normalised answer&quot;<sup class="footnote-ref"><a href="#fn20" id="fnref20">[20]</a></sup>, so the first rating becomes the price for everyone who later writes the same answer.</p>
+<p><strong>Until the evening of 20 December</strong> the judge named the share itself, but no more than 2.5% (steps 7..15). In the design I wrote down what came of it: &quot;the model put ~1% on everything (Antimoniya and Shaltibarshchay got £4,000..£16,000)&quot;<sup class="footnote-ref"><a href="#fn4" id="fnref4:1">[4:1]</a></sup>.</p>
+<p><strong>From 20 December</strong> the judge picks only a rarity label<sup class="footnote-ref"><a href="#fn21" id="fnref21">[21]</a></sup>. The text in its instructions:</p>
+<blockquote>
+<p>rarity for a valid answer outside the list: 3 most people have not heard of it; 2 many know it, but few will name it; 1 widely known. Unsure between 2 and 3: put 3. (Russian original: «rarity для верного ответа вне списка: 3 большинство о нём не слышали; 2 знают многие, но назовут немногие; 1 широко известный. Сомневаешься между 2 и 3: ставь 3.»)<sup class="footnote-ref"><a href="#fn22" id="fnref22">[22]</a></sup></p>
+</blockquote>
+<p>The label is turned into a share by a fixed table<sup class="footnote-ref"><a href="#fn23" id="fnref23">[23]</a></sup>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Share <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span></th>
+<th>Step</th>
+<th>Pounds</th>
+<th>What the player saw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 &quot;widely known&quot;</td>
+<td>0.002</td>
+<td>13 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0016</mn><mo>≤</mo><mn>0.002</mn><mo>&lt;</mo><mn>0.0025</mn></mrow><annotation encoding="application/x-tex">0.0016 \le 0.002 &lt; 0.0025</annotation></semantics></math></span>)</td>
+<td>£250,000</td>
+<td>&quot;~0.2%&quot;</td>
+</tr>
+<tr>
+<td>2 &quot;many know it, few will name it&quot;</td>
+<td>0.0013</td>
+<td>14 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.001</mn><mo>≤</mo><mn>0.0013</mn><mo>&lt;</mo><mn>0.0016</mn></mrow><annotation encoding="application/x-tex">0.001 \le 0.0013 &lt; 0.0016</annotation></semantics></math></span>)</td>
+<td>£500,000</td>
+<td>&quot;~0.1%&quot;</td>
+</tr>
+<tr>
+<td>3 &quot;most have not heard of it&quot;</td>
+<td>0.0005</td>
+<td>15 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0005</mn><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">0.0005 &lt; 0.001</annotation></semantics></math></span>)</td>
+<td>£1,000,000</td>
+<td>&quot;under 0.1%&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>The caption under the share is built by the function <code>formatShare</code>: if the percentage is below 0.1, it writes &quot;under 0.1%&quot;, otherwise &quot;~&quot; and one digit after the decimal point<sup class="footnote-ref"><a href="#fn24" id="fnref24">[24]</a></sup>. For label 2 that is <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0013</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>0.13</mn></mrow><annotation encoding="application/x-tex">0.0013 \times 100 = 0.13</annotation></semantics></math></span>, which after rounding gives &quot;~0.1%&quot;.</p>
+<p>The logic was this: the list already holds all the popular answers, so a valid answer outside the list is almost always rare, and it deserves the top three steps<sup class="footnote-ref"><a href="#fn23" id="fnref23:1">[23:1]</a></sup>. Two details that matter later:</p>
+<ul>
+<li>the judge sees the names of the listed answers but not their shares<sup class="footnote-ref"><a href="#fn22" id="fnref22:1">[22:1]</a></sup>, so it cannot compare its label with the price of neighbouring answers;</li>
+<li>the player sees the judge's explanation only on a rejection or on &quot;A stretch&quot;<sup class="footnote-ref"><a href="#fn25" id="fnref25">[25]</a></sup>; why an answer got £500,000 rather than a million, the game did not explain.</li>
+</ul>
+<p>If the judge did not answer within the allotted time, the answer was accepted at step 1, £100<sup class="footnote-ref"><a href="#fn26" id="fnref26">[26]</a></sup>.</p>
+<p><strong>How much this mattered.</strong> From 20 to 28 December the log holds 4,270 accepted Rarest-mode answers, of which 1,314 are outside the list: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1314</mn><mi mathvariant="normal">/</mi><mn>4270</mn><mo>=</mo><mn>30.8</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1314 / 4270 = 30.8\%</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn27" id="fnref27">[27]</a></sup>. The judge set almost a third of the prices. By step: 13 (£250,000) 116 times, 14 (£500,000) 632 times, 15 (a million) 562 times, plus 4 more answers of day 0 under the old rule. Label 2, the &quot;middle&quot; one, came up most often: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>632</mn><mi mathvariant="normal">/</mi><mn>1310</mn><mo>=</mo><mn>48.2</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">632 / 1310 = 48.2\%</annotation></semantics></math></span> of the answers outside the list.</p>
+<h2>4. The golden answer</h2>
+<p>Every Rarest-mode prompt has a golden answer: rare but real, with an interesting fact. In the 21 Dec method, a candidate had to be absent from all 240 model lists (by the rule of three its share among the models is then below <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>240</mn><mo>=</mo><mn>1.25</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">3/240 = 1.25\%</annotation></semantics></math></span> with 95% confidence<sup class="footnote-ref"><a href="#fn28" id="fnref28">[28]</a></sup>), have few page views, and land on steps 13..15<sup class="footnote-ref"><a href="#fn29" id="fnref29">[29]</a></sup>.</p>
+<p>Until 23 December, the money for a golden answer was computed from its share, like for any other answer. Meanwhile the results screen said &quot;The million went to answer X&quot;. Of the 91 golden answers of days 0-12, 41 sat below step 15 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>41</mn><mi mathvariant="normal">/</mi><mn>91</mn><mo>=</mo><mn>45</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">41/91 = 45\%</annotation></semantics></math></span>), for example Kiribati (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.006</mn></mrow><annotation encoding="application/x-tex">s = 0.006</annotation></semantics></math></span>, step 11, £64,000), Congo (0.004, step 11), Hercule Poirot (0.00346, step 12, £125,000), Chrysler Building (0.002, step 13, £250,000)<sup class="footnote-ref"><a href="#fn9" id="fnref9:1">[9:1]</a></sup>. The promise and the payout disagreed.</p>
+<p>Players noticed, and on the evening of 22 December we fixed it: the golden answer in Rarest mode always wins the million, whatever its share<sup class="footnote-ref"><a href="#fn30" id="fnref30">[30]</a></sup>. The devlog for 23 Dec has a thank-you: &quot;Thanks to Daryana D. and co. for helping us catch some silly mistakes in today's Krillioner! The golden answer now always wins the million.&quot;<sup class="footnote-ref"><a href="#fn31" id="fnref31">[31]</a></sup></p>
+<p>The fix had a side effect: golden answers with shares up to 0.6% began to pay a million, while out-of-list answers with label 2 stayed at £500,000. That gives two of the four paradoxes below.</p>
+<h2>5. Four paradoxes in numbers</h2>
+<p>All four pairs were sent by players in private messages on 23-28 December<sup class="footnote-ref"><a href="#fn32" id="fnref32">[32]</a></sup>. Dates: day 5 = 25 Dec, day 6 = 26 Dec, day 7 = 27 Dec.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Answer A</th>
+<th>How rated</th>
+<th>Pounds A, caption</th>
+<th>Answer B</th>
+<th>How rated</th>
+<th>Pounds B, caption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mountain or peak (25 Dec)</td>
+<td>Kilauea</td>
+<td>outside the list, label 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0013</mn></mrow><annotation encoding="application/x-tex">s = 0.0013</annotation></semantics></math></span></td>
+<td>£500,000, &quot;~0.1%&quot;</td>
+<td>Chimborazo</td>
+<td>on the list, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0008</mn></mrow><annotation encoding="application/x-tex">s = 0.0008</annotation></semantics></math></span>, golden</td>
+<td>£1,000,000, &quot;under 0.1%&quot;</td>
+</tr>
+<tr>
+<td>Literary hero (25 Dec)</td>
+<td>Ossian</td>
+<td>outside the list, label 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0013</mn></mrow><annotation encoding="application/x-tex">s = 0.0013</annotation></semantics></math></span></td>
+<td>£500,000, &quot;~0.1%&quot;</td>
+<td>Hercule Poirot</td>
+<td>on the list, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.00346</mn></mrow><annotation encoding="application/x-tex">s = 0.00346</annotation></semantics></math></span>, golden</td>
+<td>£1,000,000, &quot;~0.3%&quot;</td>
+</tr>
+<tr>
+<td>River of the world, except Russia (26 Dec)</td>
+<td>Murray</td>
+<td>outside the list, label 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0013</mn></mrow><annotation encoding="application/x-tex">s = 0.0013</annotation></semantics></math></span></td>
+<td>£500,000, &quot;~0.1%&quot;</td>
+<td>Congo</td>
+<td>on the list, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.004</mn></mrow><annotation encoding="application/x-tex">s = 0.004</annotation></semantics></math></span>, golden</td>
+<td>£1,000,000, &quot;~0.4%&quot;</td>
+</tr>
+<tr>
+<td>Chess player (27 Dec)</td>
+<td>Shvedova</td>
+<td>outside the list, label 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0013</mn></mrow><annotation encoding="application/x-tex">s = 0.0013</annotation></semantics></math></span></td>
+<td>£500,000, &quot;~0.1%&quot;</td>
+<td>the player's own name</td>
+<td>outside the list, label 3, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0005</mn></mrow><annotation encoding="application/x-tex">s = 0.0005</annotation></semantics></math></span></td>
+<td>£1,000,000, &quot;under 0.1%&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: the judge's verdicts from the cache table (<code>judge_cache</code>, judge version 10)<sup class="footnote-ref"><a href="#fn33" id="fnref33">[33]</a></sup>; the list shares from the day files<sup class="footnote-ref"><a href="#fn9" id="fnref9:2">[9:2]</a></sup>.</p>
+<p><strong>Kilauea and Chimborazo.</strong> The judge wrote about Kilauea &quot;This is a well-known active volcano&quot; and gave it a 2. Chimborazo is rated on the list at <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0008</mn><mo>&lt;</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">0.0008 &lt; 0.001</annotation></semantics></math></span>, which is step 15, and it does not even need its golden status. By Wikipedia views they are close: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1246.5</mn><mi mathvariant="normal">/</mi><mn>891</mn><mo>=</mo><mn>1.40</mn></mrow><annotation encoding="application/x-tex">1246.5 / 891 = 1.40</annotation></semantics></math></span> times in favour of Chimborazo<sup class="footnote-ref"><a href="#fn1" id="fnref1:1">[1:1]</a></sup>.</p>
+<p><strong>Ossian and Poirot.</strong> Poirot is rated on the list as a <em>more</em> frequent answer than Ossian by the judge: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.00346</mn><mi mathvariant="normal">/</mi><mn>0.0013</mn><mo>=</mo><mn>2.66</mn></mrow><annotation encoding="application/x-tex">0.00346 / 0.0013 = 2.66</annotation></semantics></math></span> times. By share, Poirot would cost £125,000 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0025</mn><mo>≤</mo><mn>0.00346</mn><mo>&lt;</mo><mn>0.004</mn></mrow><annotation encoding="application/x-tex">0.0025 \le 0.00346 &lt; 0.004</annotation></semantics></math></span>, step 12), but as a golden answer since 23 Dec he cost a million. The caption &quot;~0.3%&quot; under a million and &quot;~0.1%&quot; under £500,000 read as a direct contradiction. Page views: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9163</mn><mi mathvariant="normal">/</mi><mn>935</mn><mo>=</mo><mn>9.8</mn></mrow><annotation encoding="application/x-tex">9163 / 935 = 9.8</annotation></semantics></math></span> times in favour of Poirot<sup class="footnote-ref"><a href="#fn1" id="fnref1:2">[1:2]</a></sup>.</p>
+<p><strong>Murray and Congo.</strong> The same picture: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.004</mn><mi mathvariant="normal">/</mi><mn>0.0013</mn><mo>=</mo><mn>3.08</mn></mrow><annotation encoding="application/x-tex">0.004 / 0.0013 = 3.08</annotation></semantics></math></span>; by share Congo would cost £64,000 (step 11), as a golden answer it cost a million. Page views: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4492</mn><mi mathvariant="normal">/</mi><mn>905</mn><mo>=</mo><mn>4.96</mn></mrow><annotation encoding="application/x-tex">4492 / 905 = 4.96</annotation></semantics></math></span> times in favour of Congo<sup class="footnote-ref"><a href="#fn1" id="fnref1:3">[1:3]</a></sup>.</p>
+<p><strong>Shvedova and the player's own name.</strong> Both answers were judged by the same model, Qwen 3.8 Flash. The explanations are almost identical (&quot;Accepted: a well-known Russian grandmaster&quot; for Shvedova; for the player's name the same thing after the name itself, worded &quot;a well-known Russian chess player&quot;), and the labels differ: 2 and 3<sup class="footnote-ref"><a href="#fn33" id="fnref33:1">[33:1]</a></sup>. In my view, accepting an extra answer does little harm. The real problem is that the explanation says nothing about the price, and the player never saw it (section 3).</p>
+<p>In fairness, the other side: on the same prompts the list put many answers on step 15 that far from everyone knows (among rivers of the world 19 of 73, for example Western Bug and Tisza with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0.0008</mn></mrow><annotation encoding="application/x-tex">s = 0.0008</annotation></semantics></math></span>; among mountains 12 of 63; among chess players 14 of 66)<sup class="footnote-ref"><a href="#fn9" id="fnref9:3">[9:3]</a></sup>. So an answer from the list &quot;at Murray's level&quot; could cost a million simply because it made it onto the list, while Murray, left off it, cost £500,000.</p>
+<h2>6. Why it turned out this way</h2>
+<p><strong>6.1. Two scales that cannot see each other.</strong> The list shares were set in advance and went as low as 0.03%; step 15 holds <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1320</mn><mi mathvariant="normal">/</mi><mn>5929</mn><mo>=</mo><mn>22.3</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1320 / 5929 = 22.3\%</annotation></semantics></math></span> of all answers on the list<sup class="footnote-ref"><a href="#fn9" id="fnref9:4">[9:4]</a></sup>. The judge chose from three fixed numbers and did not see the list shares<sup class="footnote-ref"><a href="#fn22" id="fnref22:2">[22:2]</a></sup>. So an answer outside the list was compared with listed answers only through the money, and the comparison was often not in its favour.</p>
+<p><strong>6.2. The judge measured fame, and the game needs the probability of writing.</strong> The wording of the labels (&quot;have not heard of it&quot;, &quot;many know it, but few will name it&quot;, &quot;widely known&quot;) describes how well a person knows the object. The game needs the share of people who will <em>write</em> this answer within 30 seconds<sup class="footnote-ref"><a href="#fn13" id="fnref13:1">[13:1]</a></sup>. Kilauea is &quot;a well-known active volcano&quot;, and the judge honestly gave a 2, but how often people will write it in a prompt about mountains does not follow from that label.</p>
+<p><strong>6.3. The most common label was the middle one.</strong> Despite &quot;if unsure, put 3&quot;, across all 1,238 valid out-of-list answers in the cache: label 1 on 106 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>106</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>8.6</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">106/1238 = 8.6\%</annotation></semantics></math></span>), label 2 on 578 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>578</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>46.7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">578/1238 = 46.7\%</annotation></semantics></math></span>), label 3 on 554 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>554</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>44.7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">554/1238 = 44.7\%</annotation></semantics></math></span>)<sup class="footnote-ref"><a href="#fn33" id="fnref33:2">[33:2]</a></sup>. The gap between 2 and 3 cost the player £500,000.</p>
+<p>The labels also depended on which model judged. For the fast Qwen 3.8 Flash, label 2 stands on 500 of 922 answers (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi mathvariant="normal">/</mi><mn>922</mn><mo>=</mo><mn>54.2</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">500/922 = 54.2\%</annotation></semantics></math></span>); for Claude Sonnet, label 3 on 223 of 308 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>223</mn><mi mathvariant="normal">/</mi><mn>308</mn><mo>=</mo><mn>72.4</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">223/308 = 72.4\%</annotation></semantics></math></span>)<sup class="footnote-ref"><a href="#fn33" id="fnref33:3">[33:3]</a></sup>. A head-on comparison is unfair: Sonnet sees only the answers that Qwen rejected first, and those tend to be rare<sup class="footnote-ref"><a href="#fn19" id="fnref19:1">[19:1]</a></sup>. Still, it is hard to call the difference chance.</p>
+<p><strong>6.4. Nobody checked the rarity labels.</strong> The judge evaluation of 22 Dec checked only &quot;accepted or not&quot;: the check files have the fields <code>valid</code> and <code>canonical</code>, and no fields for rarity<sup class="footnote-ref"><a href="#fn34" id="fnref34">[34]</a></sup>. How many times the judge put a 2 where an honest answer would be a 3, we do not know.</p>
+<p><strong>6.5. The golden-answer fix moved the reference point.</strong> After 23 Dec a million began to go to golden answers with shares up to 0.6% (Kiribati), while an out-of-list answer with a share of 0.13% stayed at £500,000 (section 4).</p>
+<p><strong>6.6. The captions exposed the contradiction.</strong> The player saw &quot;~0.1%&quot; under £500,000 and &quot;~0.4%&quot; under a million on one screen<sup class="footnote-ref"><a href="#fn24" id="fnref24:1">[24:1]</a></sup>. Before the golden-answer fix it was the other way round: &quot;The million went to answer X&quot;, and X paid £64,000.</p>
+<p><strong>6.7. There is too little live data to correct the top of the ladder.</strong> The log holds 226 browsers over 9 days; one Rarest-mode prompt was seen by a median of 54 different browsers (maximum 138)<sup class="footnote-ref"><a href="#fn27" id="fnref27:1">[27:1]</a></sup>. An answer with a share of 0.1% among 54 players will appear on average <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mo>×</mo><mn>0.001</mn><mo>=</mo><mn>0.054</mn></mrow><annotation encoding="application/x-tex">54 \times 0.001 = 0.054</annotation></semantics></math></span> times. If an answer never appeared, then by the rule of three its share is below <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>54</mn><mo>=</mo><mn>5.6</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">3/54 = 5.6\%</annotation></semantics></math></span> with 95% confidence<sup class="footnote-ref"><a href="#fn28" id="fnref28:1">[28:1]</a></sup>, which is step 7 at most. To tell step 14 from step 15 by live answers you need thousands of players on a prompt.</p>
+<p><strong>6.8. &quot;Outside the list&quot; means two different things.</strong> An answer could be outside the list because it really is rare, or because the list missed it. The 21 Dec pilot found an example of the second: Ghana is in 237 of 240 model lists of African countries, and it was not on our list; the judge would have given £250,000..£1,000,000 for it<sup class="footnote-ref"><a href="#fn5" id="fnref5:3">[5:3]</a></sup>. The judge did not know which of the two cases it faced.</p>
+<h2>7. What was a guess</h2>
+<p>An honest list of which numbers and decisions did not rest on measurements:</p>
+<ol>
+<li>The shares of listed answers on all days except 21 Dec: the model's &quot;eyeball&quot; estimate<sup class="footnote-ref"><a href="#fn10" id="fnref10:1">[10:1]</a></sup>.</li>
+<li>The three numbers for the judge's labels (0.002, 0.0013, 0.0005): chosen to land inside steps 13, 14, 15<sup class="footnote-ref"><a href="#fn23" id="fnref23:2">[23:2]</a></sup>; there is no data behind them.</li>
+<li>The wording of the labels and the rule &quot;if unsure, put 3&quot;<sup class="footnote-ref"><a href="#fn22" id="fnref22:3">[22:3]</a></sup>; they were not tested on labelled examples<sup class="footnote-ref"><a href="#fn34" id="fnref34:1">[34:1]</a></sup>.</li>
+<li>In the 21 Dec method: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>=</mo><mn>0.0005</mn></mrow><annotation encoding="application/x-tex">S_{\text{MIN}} = 0.0005</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>TOP</mtext></msub></mrow><annotation encoding="application/x-tex">S_{\text{TOP}}</annotation></semantics></math></span> from an &quot;eyeball&quot; estimate, as well as the 0.95 cap on the sum<sup class="footnote-ref"><a href="#fn5" id="fnref5:4">[5:4]</a></sup>.</li>
+<li>The assumption &quot;the list holds all the popular answers&quot;: the Ghana pilot showed it is not always so<sup class="footnote-ref"><a href="#fn5" id="fnref5:5">[5:5]</a></sup>.</li>
+<li>The ladder itself (the step of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>0.2</mn></msup></mrow><annotation encoding="application/x-tex">10^{0.2}</annotation></semantics></math></span> and the amounts from the TV game): a game design decision<sup class="footnote-ref"><a href="#fn4" id="fnref4:2">[4:2]</a></sup>. It makes the money very sensitive to an error in the share (section 1).</li>
+</ol>
+<p>Unverified: the log holds my own test games and games by agents that checked the game; I did not count what share of the 4,270 answers they make up.</p>
+<h2>What it looks like now (from 29 December)</h2>
+<p>The principle we sat down to fix this with: it is better to give a million for a not very rare answer than to withhold a million for a rare one. The judge checks whether an answer is valid as generously as before: accepting an extra answer is cheaper than disappointing a player who remembered something truly rare.</p>
+<h2>8. A new scale for answers outside the list</h2>
+<p>Instead of three labels the judge now sets one flag, &quot;widely known&quot; (<code>famous</code>). The text in its instructions<sup class="footnote-ref"><a href="#fn35" id="fnref35">[35]</a></sup>:</p>
+<blockquote>
+<p>If the answer is correct and not among the known answers, say whether it is famous: true only if it is better known than at least half of the known answers below. The list already holds all popular answers, so an answer outside it is almost always rare. Unsure: false.</p>
+</blockquote>
+<p>&quot;Below&quot; here means the prompt's list of answers, which the judge sees in the same instructions. The price of a valid answer outside the list from day 9 (29 Dec)<sup class="footnote-ref"><a href="#fn36" id="fnref36">[36]</a></sup>:</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>pounds</mtext><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>500</mn><mtext> </mtext><mn>000</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>if the judge found the answer widely known</mtext><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>in all other cases</mtext><mi mathvariant="normal">.</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\text{pounds} = \begin{cases} 500\,000, &amp; \text{if the judge found the answer widely known},\\ 1\,000\,000 &amp; \text{in all other cases}. \end{cases}</annotation></semantics></math></span></div>
+<p>Step 13 (£250,000) no longer exists for a new answer. In the code this is a threshold: the judge sends a share of 0.002 for a widely known answer and 0.0005 for the rest<sup class="footnote-ref"><a href="#fn35" id="fnref35:1">[35:1]</a></sup>, and the game compares it with 0.0015: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.002</mn><mo>&gt;</mo><mn>0.0015</mn></mrow><annotation encoding="application/x-tex">0.002 &gt; 0.0015</annotation></semantics></math></span> gives step 14, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0005</mn><mo>≤</mo><mn>0.0015</mn></mrow><annotation encoding="application/x-tex">0.0005 \le 0.0015</annotation></semantics></math></span> gives step 15<sup class="footnote-ref"><a href="#fn36" id="fnref36:1">[36:1]</a></sup>.</p>
+<p><strong>What this changes on average.</strong> Take the 1,238 old verdicts from section 6.3 and imagine that label 1 became &quot;widely known&quot; and labels 2 and 3 did not. The average payout for a valid answer outside the list was</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>106</mn><mo>×</mo><mn>250</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>578</mn><mo>×</mo><mn>500</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>554</mn><mo>×</mo><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>=</mo><mfrac><mrow><mn>869</mn><mtext> </mtext><mn>500</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>≈</mo><mn>702</mn><mtext> </mtext><mn>000</mn><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\frac{106 \times 250\,000 + 578 \times 500\,000 + 554 \times 1\,000\,000}{1238} = \frac{869\,500\,000}{1238} \approx 702\,000,</annotation></semantics></math></span></div>
+<p>and it would become</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>106</mn><mo>×</mo><mn>500</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>1132</mn><mo>×</mo><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mtext> </mtext><mn>185</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>≈</mo><mn>957</mn><mtext> </mtext><mn>000.</mn></mrow><annotation encoding="application/x-tex">\frac{106 \times 500\,000 + 1132 \times 1\,000\,000}{1238} = \frac{1\,185\,000\,000}{1238} \approx 957\,000.</annotation></semantics></math></span></div>
+<p>This is a rough estimate: the mapping &quot;label 1 = widely known&quot; is my assumption, and the judge did not re-rate those answers.</p>
+<p><strong>The first live numbers.</strong> As of 15:36 London time on 29 December the new judge had rated 92 distinct valid out-of-list answers in Rarest on day 9 and found none widely known: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi mathvariant="normal">/</mi><mn>92</mn></mrow><annotation encoding="application/x-tex">0/92</annotation></semantics></math></span>, all 92 pay a million<sup class="footnote-ref"><a href="#fn37" id="fnref37">[37]</a></sup>. Over the same hours, Rarest on day 9 recorded 429 answers from 54 browsers<sup class="footnote-ref"><a href="#fn38" id="fnref38">[38]</a></sup>. The judge may have become too generous. By our principle that is an acceptable error, but we will keep watching.</p>
+<p><strong>The paradoxes from section 5.</strong> After the rollout the judge rated Kilauea again and did not find it widely known (share 0.0005)<sup class="footnote-ref"><a href="#fn39" id="fnref39">[39]</a></sup>; on a new day such an answer would pay a million, like Chimborazo. We are not recalculating the results of 25-27 December (section 11).</p>
+<p><strong>Why from day 9.</strong> We turned on the new scale at the start of a new game day, so that different players do not play under different rules on the same day. On days 0-8 the game still converts the judge's share into a step using the table from section 1<sup class="footnote-ref"><a href="#fn36" id="fnref36:2">[36:2]</a></sup>. The judge there is already the new one, so an ordinary new answer (0.0005) costs a million in the archive too, and a widely known one (0.002) costs £250,000, step 13.</p>
+<h2>9. The judge's explanations no longer give hints</h2>
+<p>Players sent several cases where the judge's explanation named the right answer: for &quot;Jabotinsky&quot; in a prompt about pseudonyms the judge wrote his pseudonym, and for &quot;Guinea&quot; in a prompt about countries of the Americas it named a fitting country<sup class="footnote-ref"><a href="#fn40" id="fnref40">[40]</a></sup>. On the next attempt the hint could simply be typed in.</p>
+<p>What we changed:</p>
+<ol>
+<li><strong>Rules in the judge's instructions.</strong> The explanation is at most 12 words; it explains only whether the answer fits the prompt; it names no other answer, neither a real name nor a pseudonym; it says nothing about rarity or fame; on a stretch it starts with &quot;A stretch:&quot; and names only the reason<sup class="footnote-ref"><a href="#fn35" id="fnref35:2">[35:2]</a></sup>.</li>
+<li><strong>A filter after the judge.</strong> If the explanation still contains an answer from the prompt's list or words about rarity (the Russian stems &quot;редк&quot;, &quot;известн&quot;, &quot;популярн&quot;, &quot;мало кто&quot;, meaning &quot;rare&quot;, &quot;known&quot;, &quot;popular&quot;, &quot;few people&quot;), the player sees &quot;Does not fit the prompt&quot; or &quot;A stretch: accepted&quot; instead. List answers are searched as follows: forms of 4 letters or more as a whole word, single-word forms of 6 letters or more by the stem without the last two letters. The player's own answer is left alone by the filter<sup class="footnote-ref"><a href="#fn41" id="fnref41">[41]</a></sup>.</li>
+<li><strong>The prepared rejection explanations in days 9-12 were rewritten</strong>, for example &quot;this is the name of a cartoon; name the character&quot; instead of the character's name, and &quot;a country in Asia&quot; instead of the name of the country<sup class="footnote-ref"><a href="#fn42" id="fnref42">[42]</a></sup>. Days 0-8 have not been checked as thoroughly yet.</li>
+</ol>
+<p>Check after the rollout: for &quot;guinea&quot; the player now sees &quot;Does not fit the prompt&quot; (the filter fired); for &quot;jabotinsky&quot; the judge writes &quot;This is the writer's real surname, and not a pseudonym&quot;, without the pseudonym itself<sup class="footnote-ref"><a href="#fn39" id="fnref39:1">[39:1]</a></sup>.</p>
+<h2>10. You can see where the sum comes from</h2>
+<ul>
+<li><strong>The answer card</strong> in Rarest explains the sum<sup class="footnote-ref"><a href="#fn43" id="fnref43">[43]</a></sup>. For a golden answer: &quot;This is the golden answer: it always wins the million&quot;. For a listed answer cheaper than a million: &quot;The million goes to answers under 0.1% of players give, and to the golden one&quot;. For a new answer: &quot;This answer is not on our list; the judge accepted it. New valid answers win the million&quot; or &quot;This answer is not on our list, but the judge found it widely known: half a million&quot;.</li>
+<li><strong>The table after the game.</strong> For answers outside the list the share column now says &quot;new&quot; instead of &quot;~0.1%&quot;: the number from the judge was a label, and showing it as a measured share was wrong<sup class="footnote-ref"><a href="#fn44" id="fnref44">[44]</a></sup>.</li>
+<li><strong>&quot;What the answers on our list paid&quot;.</strong> After the game this block unfolds: for each prompt, all the amounts from top to bottom, three answers per amount (the golden one and the most frequent first), and a line about any other answer<sup class="footnote-ref"><a href="#fn45" id="fnref45">[45]</a></sup>. This lets you see what another answer would have paid; Denis Potekhin asked for it.</li>
+<li><strong>Where to write about the judge.</strong> The same place has the Telegram links: @abimangulov and @ai_mangulov<sup class="footnote-ref"><a href="#fn44" id="fnref44:1">[44:1]</a></sup>.</li>
+</ul>
+<h2>11. What we did not change</h2>
+<ul>
+<li><strong>Generosity of the validity check.</strong> An answer the judge cannot verify (for example, a little-known person) is still more likely to be accepted.</li>
+<li><strong>Past results.</strong> We are not recalculating them. Sorry to those who got £500,000 for an answer that was worth a million<sup class="footnote-ref"><a href="#fn46" id="fnref46">[46]</a></sup>.</li>
+<li><strong>Shares of listed answers.</strong> They remain an &quot;eyeball&quot; estimate (section 2); live answers are not yet blended in (section 6.7).</li>
+<li><strong>Player ideas in the queue:</strong> check fame against external statistics (Wikipedia page views, Google Trends), add a model that knows Russian realities better, teach the list generators to name hard answers<sup class="footnote-ref"><a href="#fn32" id="fnref32:1">[32:1]</a></sup>.</li>
+</ul>
+<h2>12. What is still a guess</h2>
+<ol>
+<li>The rule &quot;better known than half the answers on the list&quot; and the 0.0015 threshold have not been tested on labelled examples.</li>
+<li>Zero widely known answers out of 92 may mean the flag almost never fires. Then £500,000 for a new answer would effectively disappear. By the principle &quot;better to overpay&quot; we are ready to live with that, but we will check on a larger number of answers.</li>
+</ol>
+<h2>Thanks</h2>
+<p>Thanks to Motya Gomon, Denis Potekhin, Vadim Moldavsky, Askar Zaitov and everyone who wrote to us about the judge: many of the examples in this article came from you. And thanks to Daryana D. and co. for the golden-answer story (section 4).</p>
+<h2>Sources</h2>
+<section class="footnotes"><ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>ru.wikipedia page views, agent <code>user</code>, monthly from December 2025 to November 2026, Wikimedia REST API, request of the form <code>https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ru.wikipedia/all-access/user/&lt;article&gt;/monthly/20251201/20261130</code>, exported 2026-12-28. Median over 12 months (ru.wikipedia article titles for the answers named here): Kilauea 891, Chimborazo 1,246.5, Ossian 935, Hercule Poirot 9,163, Murray (river) 905, Congo (river) 4,492. Page views measure interest in the article; they speak to the probability of writing the answer only indirectly. <a href="#fnref1" class="footnote-backref">↩︎</a> <a href="#fnref1:1" class="footnote-backref">↩︎</a> <a href="#fnref1:2" class="footnote-backref">↩︎</a> <a href="#fnref1:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>&quot;Who Wants to Be a Millionaire?&quot; (Russian version), ru.wikipedia, section &quot;Rules of the game&quot;, table &quot;Prize amount for a correct answer from 1 October 1999 to 13 August 2005&quot;, https://ru.wikipedia.org/wiki/Кто_хочет_стать_миллионером%3F (in Russian; read 2026-12-28). <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn3" class="footnote-item"><p>&quot;Who Wants to Be a Millionaire? (British game show)&quot;, en.wikipedia, https://en.wikipedia.org/wiki/Who_Wants_to_Be_a_Millionaire%3F_(British_game_show) (per <code>docs/DESIGN.md</code> § 3.1). <a href="#fnref3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn4" class="footnote-item"><p><code>rare-answer-game/docs/DESIGN.md</code> § 3.2 (the ladder, the table of steps, the decision of 2026-12-20 about out-of-list answers). <a href="#fnref4" class="footnote-backref">↩︎</a> <a href="#fnref4:1" class="footnote-backref">↩︎</a> <a href="#fnref4:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn5" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> § 4а (the procedure, the Angara example, the correction about Ghana). <a href="#fnref5" class="footnote-backref">↩︎</a> <a href="#fnref5:1" class="footnote-backref">↩︎</a> <a href="#fnref5:2" class="footnote-backref">↩︎</a> <a href="#fnref5:3" class="footnote-backref">↩︎</a> <a href="#fnref5:4" class="footnote-backref">↩︎</a> <a href="#fnref5:5" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn6" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L95-L97" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:95-97</code></a>, the constant <code>RARE_FLOORS</code>. <a href="#fnref6" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn7" class="footnote-item"><p><code>rare-answer-game/docs/BUILD_SPEC.md</code>, the day file schema. <a href="#fnref7" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn8" class="footnote-item"><p><code>rare-answer-game/scripts/verify_day.py:9-12, 30-31</code> (the step bands and <code>SUM_CAP = 0.95</code>). <a href="#fnref8" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn9" class="footnote-item"><p>Day files 0-12, <a href="https://github.com/ImangulovA/imangulov-games/tree/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/public/games/krillioner" target="_blank" rel="noopener"><code>imangulov-games/public/games/krillioner/day0.json</code>..<code>day12.json</code></a>; steps counted with the <code>RARE_FLOORS</code> table. <a href="#fnref9" class="footnote-backref">↩︎</a> <a href="#fnref9:1" class="footnote-backref">↩︎</a> <a href="#fnref9:2" class="footnote-backref">↩︎</a> <a href="#fnref9:3" class="footnote-backref">↩︎</a> <a href="#fnref9:4" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn10" class="footnote-item"><p>Docstrings of <code>rare-answer-game/scripts/gen_day2.py</code>..<code>gen_day12.py</code> (&quot;Shares are eyeball estimates (unverified), as on days 0-2&quot;) and <code>gen_day01.py</code>; the plan <code>rare-answer-game/docs/PLAN_DAYS_3_12.md</code>. <a href="#fnref10" class="footnote-backref">↩︎</a> <a href="#fnref10:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn11" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Krillioner.tsx#L88" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Krillioner.tsx:88</code></a>. <a href="#fnref11" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn12" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> (internal document); application to day 1: commit <a href="https://github.com/ImangulovA/imangulov-games/commit/73ebe2b" target="_blank" rel="noopener"><code>73ebe2b</code></a> (2026-12-21), &quot;Shares re-set from 240 free lists per prompt (3 models) blended with ru.wikipedia pageviews&quot;. <a href="#fnref12" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn13" class="footnote-item"><p>Same document, § 1; category norms: Battig &amp; Montague (1969), Van Overschelde, Rawson &amp; Dunlosky (2004), Journal of Memory and Language 50(3): 289-335. <a href="#fnref13" class="footnote-backref">↩︎</a> <a href="#fnref13:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn14" class="footnote-item"><p>S. Santurkar, E. Durmus, F. Ladhak, C. Lee, P. Liang, T. Hashimoto. Whose Opinions Do Language Models Reflect? 2023. https://arxiv.org/abs/2303.17548 <a href="#fnref14" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn15" class="footnote-item"><p>Krillion FAQ, https://krillion.io/faq (read 2026-12-28). <a href="#fnref15" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn16" class="footnote-item"><p>Wonderhop, How to play, https://wonderhop.io/how-to-play/en (read 2026-12-28). <a href="#fnref16" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn17" class="footnote-item"><p><code>rare-answer-game/docs/DESIGN.md</code> § 5.6. <a href="#fnref17" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn18" class="footnote-item"><p><code>rare-answer-game/docs/BUILD_SPEC.md</code>, the section on scope; the Worker code <code>krillioner-judge/src/index.ts</code> has no <code>/freq</code> route. <a href="#fnref18" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn19" class="footnote-item"><p><code>krillioner-judge/src/llm.ts</code> (main model <code>qwen/qwen3.8-flash</code>, fallback <code>qwen/qwen3.7-flash</code>, escalation <code>anthropic/claude-sonnet-5.6</code>) and <code>krillioner-judge/src/index.ts</code> (escalation of rejections in Russian) (judge code, not published). <a href="#fnref19" class="footnote-backref">↩︎</a> <a href="#fnref19:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn20" class="footnote-item"><p><code>krillioner-judge/src/index.ts:91-99</code> (lookup in <code>judge_cache</code> by prompt, answer key and <code>JUDGE_V</code>), <code>:135</code> (write) (judge code, not published). <a href="#fnref20" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn21" class="footnote-item"><p>Commit <a href="https://github.com/ImangulovA/imangulov-games/commit/54ff90f" target="_blank" rel="noopener"><code>54ff90f</code></a> (2026-12-20 21:20 UTC): out-of-list answers at £250,000..£1,000,000 &quot;instead of guessing a share capped at 2.5%&quot;. <a href="#fnref21" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn22" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:41-42</code> (the Russian judge instructions, version 10 of 2026-12-22); the instructions are passed the names of the listed answers without shares (judge code, not published). <a href="#fnref22" class="footnote-backref">↩︎</a> <a href="#fnref22:1" class="footnote-backref">↩︎</a> <a href="#fnref22:2" class="footnote-backref">↩︎</a> <a href="#fnref22:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn23" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:4-9</code> of version 10 (<code>RARITY_SHARE = {1: 0.002, 2: 0.0013, 3: 0.0005}</code> and the comment of 2026-12-20) (judge code, not published); <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L53" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:53</code></a>, <code>NEW_ANSWER_CAP = 0.002</code>. <a href="#fnref23" class="footnote-backref">↩︎</a> <a href="#fnref23:1" class="footnote-backref">↩︎</a> <a href="#fnref23:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn24" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L999" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:999</code></a>, the functions <code>formatShare</code> and <code>shortShare</code>. <a href="#fnref24" class="footnote-backref">↩︎</a> <a href="#fnref24:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn25" class="footnote-item"><p><code>krillioner-judge/src/index.ts:40</code>, the function <code>playerReason</code> (judge code, not published). <a href="#fnref25" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn26" class="footnote-item"><p><code>krillioner-judge/src/index.ts:104</code> (<code>share: 0.5, source: &quot;fallback&quot;</code>) (judge code, not published) and <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L757" target="_blank" rel="noopener"><code>scoreAccepted</code> in <code>imangulov-games/src/lib/games/krillioner.ts</code></a> (fallback = step 1). <a href="#fnref26" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn27" class="footnote-item"><p>Table <code>answer_log</code> of the D1 database <code>krillioner</code>, Rarest mode, accepted answers, 2026-12-20 13:12..2026-12-28 22:50 UTC (queried 2026-12-28, read-only). <code>client_id</code> counts browsers: one person on two devices is counted twice. <a href="#fnref27" class="footnote-backref">↩︎</a> <a href="#fnref27:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn28" class="footnote-item"><p>Rule of three (statistics), en.wikipedia: &quot;the interval from 0 to 3/n is a 95% confidence interval for the rate of occurrences in the population&quot;, https://en.wikipedia.org/wiki/Rule_of_three_(statistics) (read 2026-12-28). <a href="#fnref28" class="footnote-backref">↩︎</a> <a href="#fnref28:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn29" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> § 4б. <a href="#fnref29" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn30" class="footnote-item"><p>Commit <a href="https://github.com/ImangulovA/imangulov-games/commit/613f58b" target="_blank" rel="noopener"><code>613f58b</code></a> (2026-12-22 23:39 UTC): &quot;The reveal promised &quot;А миллион давал ответ X&quot;, but money came from the share alone, so e.g. Chrysler Building (s=0.002) paid 250 000&quot;; the function <code>scoreAccepted</code> (&quot;The golden answer always wins the million in the rare mode, whatever its share&quot;). <a href="#fnref30" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn31" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/news.ts#L57" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/news.ts:57</code></a>, the entry <code>krillioner-golden-million-thanks</code> of 2026-12-23; page <a href="https://imangulov.uk/devlog" target="_blank" rel="noopener">imangulov.uk/devlog</a>. <a href="#fnref31" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn32" class="footnote-item"><p>Players' private Telegram messages of 23-28 December, summary <code>rare-answer-game/research/feedback_tg_dms_2026-12-23_28.md</code> § 1 (internal file). <a href="#fnref32" class="footnote-backref">↩︎</a> <a href="#fnref32:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn33" class="footnote-item"><p>Table <code>judge_cache</code> of the D1 database <code>krillioner</code>, <code>judge_v = 10</code>, Russian Rarest-mode prompts (queried 2026-12-28, read-only): 1,988 rows, 1,238 valid out-of-list answers. <a href="#fnref33" class="footnote-backref">↩︎</a> <a href="#fnref33:1" class="footnote-backref">↩︎</a> <a href="#fnref33:2" class="footnote-backref">↩︎</a> <a href="#fnref33:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn34" class="footnote-item"><p><code>rare-answer-game/research/judge_prompt_eval_2026-12-22.md</code> and the files <code>judge_eval*.json</code> (fields <code>pid</code>, <code>ans</code>, <code>exp</code>, <code>valid</code>, <code>canonical</code>, <code>reason</code>). <a href="#fnref34" class="footnote-backref">↩︎</a> <a href="#fnref34:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn35" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:9-12</code> (<code>FAMOUS_SHARE = 0.002</code>, <code>PLAIN_SHARE = 0.0005</code>) and <code>:44-54</code> (the Russian instructions, version 11 of 2026-12-28) (judge code, not published). <a href="#fnref35" class="footnote-backref">↩︎</a> <a href="#fnref35:1" class="footnote-backref">↩︎</a> <a href="#fnref35:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn36" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L53-L90" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:53-90</code></a>: <code>NEW_ANSWER_CAP</code>, <code>KIND_SCALE_DAY = 9</code>, <code>FAMOUS_SHARE = 0.0015</code>, the function <code>newAnswerStep</code>; commit <a href="https://github.com/ImangulovA/imangulov-games/commit/e5eb627" target="_blank" rel="noopener"><code>e5eb627</code></a>. <a href="#fnref36" class="footnote-backref">↩︎</a> <a href="#fnref36:1" class="footnote-backref">↩︎</a> <a href="#fnref36:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn37" class="footnote-item"><p>Table <code>judge_cache</code> of the D1 database <code>krillioner</code>, <code>judge_v = 11</code>, prompts <code>d9r*</code>, valid answers that are not in the day 9 file's list (queried 2026-12-29 15:36 London time, read-only): 92 rows, all with share 0.0005. <a href="#fnref37" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn38" class="footnote-item"><p>Table <code>answer_log</code> of the D1 database <code>krillioner</code>, prompts <code>d9r*</code> (same query): 429 rows, 54 distinct <code>client_id</code>. <a href="#fnref38" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn39" class="footnote-item"><p>Queries to judge version 11 right after the rollout, 2026-12-28: prompt d5r6 &quot;kilauea&quot; (share 0.0005), d4r4 &quot;jabotinsky&quot;, d7r2 &quot;guinea&quot;. <a href="#fnref39" class="footnote-backref">↩︎</a> <a href="#fnref39:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn40" class="footnote-item"><p>Same file, § 2 (summary <code>feedback_tg_dms_2026-12-23_28.md</code>, internal file). <a href="#fnref40" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn41" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:158-188</code>, <code>RARITY_WORDS</code> and the function <code>safeReason</code> (judge code, not published). <a href="#fnref41" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn42" class="footnote-item"><p>Commit <a href="https://github.com/ImangulovA/imangulov-games/commit/0d342c1" target="_blank" rel="noopener"><code>0d342c1</code></a> (2026-12-28): &quot;stop reject reasons in days 9-12 from naming valid answers&quot;. <a href="#fnref42" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn43" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Play.tsx#L62-L66" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Play.tsx:62-66</code></a> (the texts) and <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Play.tsx#L216-L232" target="_blank" rel="noopener"><code>:216-232</code></a> (choice of the line). <a href="#fnref43" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn44" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L240" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Finish.tsx:240</code></a> (&quot;new&quot;) and <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L102" target="_blank" rel="noopener"><code>:102</code></a> (Telegram links). <a href="#fnref44" class="footnote-backref">↩︎</a> <a href="#fnref44:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn45" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L662" target="_blank" rel="noopener"><code>paidTiers</code> in <code>imangulov-games/src/lib/games/krillioner.ts:662</code></a> and <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L291" target="_blank" rel="noopener"><code>Finish.tsx:291</code></a> (the after-game block). <a href="#fnref45" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn46" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/news.ts#L36" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/news.ts:36</code></a>, the entry <code>krillioner-kind-judge</code> of 2026-12-29; page <a href="https://imangulov.uk/devlog" target="_blank" rel="noopener">imangulov.uk/devlog</a>. <a href="#fnref46" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+</main>
+<footer><div class="wrap">Amal Imangulov · 2026 · <a href="/krillioner">imangulov.uk/krillioner</a></div></footer>
+</body>
+</html>

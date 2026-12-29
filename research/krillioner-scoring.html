@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Почему за Килауэа давали 500 000, а за Чимборасо миллион: как Криллионер считал редкость и что мы поменяли</title>
+<meta name="description" content="Как игра «Кто хочет стать криллионером?» считала редкость ответов, почему за Килауэа давали 500 000, а за Чимборасо миллион, и что мы поменяли 29 декабря 2026 года.">
+<meta property="og:title" content="Почему за Килауэа давали 500 000, а за Чимборасо миллион: как Криллионер считал редкость и что мы поменяли">
+<meta property="og:description" content="Как игра «Кто хочет стать криллионером?» считала редкость ответов, почему за Килауэа давали 500 000, а за Чимборасо миллион, и что мы поменяли 29 декабря 2026 года.">
+<style>
+:root{--bg:#fafbfc;--card:#fff;--border:#e4e6ea;--text:#1a1a2e;--muted:#4a5568;--dim:#718096;--accent:#1769d6;--hl:#fff7e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0e1a;--card:#151d30;--border:#1e293b;--text:#e2e8f0;--muted:#a3b1c6;--dim:#7c8ba1;--accent:#5aa2ff;--hl:#2a2410}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:17px}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--border);padding:40px 0 28px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-bottom:22px}
+.nav a{text-decoration:none}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0}
+.dateline{color:var(--dim);margin:12px 0 0;font-size:15px}
+main{padding:12px 0 64px}
+h2{font-size:23px;line-height:1.25;margin:44px 0 12px;letter-spacing:-.01em}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+blockquote{margin:0 0 16px;padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+blockquote p{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:var(--card);border:1px solid var(--border);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.math{overflow-x:auto;overflow-y:hidden;margin:6px 0 16px;padding:6px 0}
+math{font-size:1.08em}
+p .katex,li .katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:bottom;scrollbar-width:thin}
+.table-wrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:0}
+sup.footnote-ref{font-size:.7em;line-height:0}
+sup.footnote-ref a{text-decoration:none}
+.footnotes{font-size:14px;color:var(--muted);border-top:1px solid var(--border);margin-top:8px;padding-top:12px}
+.footnotes li{margin:6px 0;overflow-wrap:anywhere}
+.footnotes li:target,.footnote-ref a:target{background:var(--hl)}
+footer{border-top:1px solid var(--border);color:var(--dim);font-size:13px;padding:22px 0 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav class="nav"><a href="/research/">← Исследования</a><a href="krillioner-scoring-en.html" hreflang="en">Read in English</a><a href="/krillioner">Играть в Криллионер</a></nav>
+<h1>Почему за Килауэа давали 500 000, а за Чимборасо миллион: как Криллионер считал редкость и что мы поменяли</h1>
+<p class="dateline">29 декабря 2026 года. Разделы 1-7: как было до 28 декабря; разделы 8-12: что поменяли с 29 декабря.</p>
+</div></header>
+<main class="wrap">
+<p>Двадцать пятого декабря в задании «Назовите гору или горную вершину» можно было написать «Килауэа» и получить 500 000, а можно было написать «Чимборасо» и получить миллион. Килауэа: действующий вулкан на Гавайях, статью о котором в русской Википедии за год смотрят примерно так же часто, как статью о Чимборасо (медиана 891 просмотр в месяц против 1 246,5)<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup>. Под Килауэа игра написала «~0,1%», под Чимборасо «меньше 0,1%». Разница в цене вдвое, а разница в редкости на глаз не видна.</p>
+<p>Таких историй игроки прислали несколько, и все они честные: шкала действительно вела себя странно. Ниже я разбираю, как именно она была устроена, со всеми формулами, и показываю, где в ней было измерение, а где моя догадка. Во второй части (разделы 8-12) рассказываю, что мы поменяли.</p>
+<h2>Коротко</h2>
+<ol>
+<li>Каждый ответ в игре имеет оценку <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>: какая доля игроков его напишет. Ступень и деньги зависят только от <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> (и от того, золотой ли ответ).</li>
+<li>Для ответов из списка <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> задавалась заранее: в большинстве дней оценкой «на глаз» языковой модели, в один день (21.12) смесью просмотров Википедии и 240 «списков припоминания» от трёх моделей.</li>
+<li>Для ответа вне списка <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> ставил судья-робот, выбирая одну из трёх меток редкости: 0,2%, 0,13% или 0,05%. Это давало 250 000, 500 000 или 1 000 000.</li>
+<li>Две шкалы, список и судья, ничего не знали друг о друге. Отсюда все парадоксы.</li>
+</ol>
+<h2>1. Лестница: доля игроков, ступень, рубли</h2>
+<p>Суммы взяты из российской версии «Кто хочет стать миллионером?» 1999-2005 годов: 100, 200, 300, 500, 1 000, 2 000, 4 000, 8 000, 16 000, 32 000, 64 000, 125 000, 250 000, 500 000, 1 000 000 рублей<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup>. У британской версии те же числа в фунтах<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup>.</p>
+<p>Идея лестницы: каждая следующая ступень примерно в <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>0,2</mn></msup><mo>≈</mo><mn>1,585</mn></mrow><annotation encoding="application/x-tex">10^{0{,}2} \approx 1{,}585</annotation></semantics></math></span> раза реже предыдущей<sup class="footnote-ref"><a href="#fn4" id="fnref4">[4]</a></sup>. Если ответ пишет доля игроков <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>, его ступень</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">clamp</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mrow><mo fence="true">⌊</mo><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>s</mi><mo fence="true">⌋</mo></mrow><mo separator="true">,</mo><mtext> </mtext><mn>1</mn><mo separator="true">,</mo><mtext> </mtext><mn>15</mn><mo fence="true">)</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">k(s) = \operatorname{clamp}\left(\left\lfloor -5 \log_{10} s \right\rfloor,\ 1,\ 15\right).</annotation></semantics></math></span></div>
+<p>Например, для Ангары с <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0076</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0076</annotation></semantics></math></span>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>0,0076</mn><mo>=</mo><mo>−</mo><mn>5</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>2,119</mn><mo stretchy="false">)</mo><mo>=</mo><mn>10,6</mn></mrow><annotation encoding="application/x-tex">-5 \log_{10} 0{,}0076 = -5 \times (-2{,}119) = 10{,}6</annotation></semantics></math></span>, ступень 10, 32 000 рублей<sup class="footnote-ref"><a href="#fn5" id="fnref5">[5]</a></sup>.</p>
+<p>В коде формула записана таблицей округлённых нижних границ (<code>RARE_FLOORS</code>), и на самих границах они расходятся: доля ровно <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,001</mn></mrow><annotation encoding="application/x-tex">0{,}001</annotation></semantics></math></span> по формуле даёт ступень 15 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>0,001</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">-5 \log_{10} 0{,}001 = 15</annotation></semantics></math></span>), а по таблице ступень 14. Игра считает по таблице<sup class="footnote-ref"><a href="#fn6" id="fnref6">[6]</a></sup>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ступень <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span></th>
+<th>Рубли</th>
+<th>Доля по таблице игры</th>
+<th>Примерно «1 из N» (по нижней границе)</th>
+<th>Нижняя граница по формуле, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-(k+1)/5}</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>100</td>
+<td>от 40%</td>
+<td>1 из 2,5</td>
+<td>39,8%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>200</td>
+<td>25%..40%</td>
+<td>1 из 4</td>
+<td>25,1%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>300</td>
+<td>16%..25%</td>
+<td>1 из 6</td>
+<td>15,8%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>500</td>
+<td>10%..16%</td>
+<td>1 из 10</td>
+<td>10,0%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1 000</td>
+<td>6,3%..10%</td>
+<td>1 из 16</td>
+<td>6,31%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2 000</td>
+<td>4%..6,3%</td>
+<td>1 из 25</td>
+<td>3,98%</td>
+</tr>
+<tr>
+<td>7</td>
+<td>4 000</td>
+<td>2,5%..4%</td>
+<td>1 из 40</td>
+<td>2,51%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8 000</td>
+<td>1,6%..2,5%</td>
+<td>1 из 63</td>
+<td>1,58%</td>
+</tr>
+<tr>
+<td>9</td>
+<td>16 000</td>
+<td>1%..1,6%</td>
+<td>1 из 100</td>
+<td>1,00%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>32 000</td>
+<td>0,63%..1%</td>
+<td>1 из 159</td>
+<td>0,631%</td>
+</tr>
+<tr>
+<td>11</td>
+<td>64 000</td>
+<td>0,4%..0,63%</td>
+<td>1 из 250</td>
+<td>0,398%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>125 000</td>
+<td>0,25%..0,4%</td>
+<td>1 из 400</td>
+<td>0,251%</td>
+</tr>
+<tr>
+<td>13</td>
+<td>250 000</td>
+<td>0,16%..0,25%</td>
+<td>1 из 625</td>
+<td>0,158%</td>
+</tr>
+<tr>
+<td>14</td>
+<td>500 000</td>
+<td>0,1%..0,16%</td>
+<td>1 из 1 000</td>
+<td>0,100%</td>
+</tr>
+<tr>
+<td>15</td>
+<td>1 000 000</td>
+<td>меньше 0,1%</td>
+<td>реже 1 из 1 000</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Колонка «1 из N» считается как <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mtext>нижняя граница</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N = 1 / (\text{нижняя граница})</annotation></semantics></math></span>, например для ступени 14: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>0,001</mn><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">1 / 0{,}001 = 1000</annotation></semantics></math></span>.</p>
+<p><strong>Насколько чувствительны деньги к ошибке в доле.</strong> Начиная с пятой ступени деньги удваиваются на каждом шаге (единственное исключение: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>125</mn><mtext> </mtext><mn>000</mn><mi mathvariant="normal">/</mi><mn>64</mn><mtext> </mtext><mn>000</mn><mo>=</mo><mn>1,95</mn></mrow><annotation encoding="application/x-tex">125\,000 / 64\,000 = 1{,}95</annotation></semantics></math></span>), а доля делится на <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,585</mn></mrow><annotation encoding="application/x-tex">1{,}585</annotation></semantics></math></span>. Значит, в этой области</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>рубли</mtext><mo>∝</mo><msup><mi>s</mi><mrow><mo>−</mo><mi>α</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><mi>α</mi><mo>=</mo><mfrac><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>2</mn></mrow><mn>0,2</mn></mfrac><mo>=</mo><mfrac><mn>0,30103</mn><mn>0,2</mn></mfrac><mo>=</mo><mn>1,505.</mn></mrow><annotation encoding="application/x-tex">\text{рубли} \propto s^{-\alpha},\qquad \alpha = \frac{\log_{10} 2}{0{,}2} = \frac{0{,}30103}{0{,}2} = 1{,}505.</annotation></semantics></math></span></div>
+<p>Ответ в 10 раз реже стоит в <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^{5} = 32</annotation></semantics></math></span> раза больше (10 раз по доле = 5 ступеней). Обратная сторона: ошибка в оценке доли в 3 раза сдвигает ответ на <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mn>3</mn><mo>=</mo><mn>2,4</mn></mrow><annotation encoding="application/x-tex">5 \log_{10} 3 = 2{,}4</annotation></semantics></math></span> ступени, то есть меняет выигрыш примерно в <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>2,4</mn></msup><mo>≈</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2^{2{,}4} \approx 5</annotation></semantics></math></span> раз. При такой лестнице точность в верхних ступенях решает всё, а измерить её там труднее всего (раздел 6.7).</p>
+<h2>2. Откуда брались доли ответов из списка</h2>
+<p>Каждое задание редкого режима хранит список из нескольких десятков ответов, у каждого доля <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>. Правила сборки<sup class="footnote-ref"><a href="#fn7" id="fnref7">[7]</a></sup>: сумма долей в задании не больше 0,95 (остаток оставлен на ответы, которых нет в списке), и в каждом задании должен быть хотя бы один ответ в каждой полосе ступеней 1-3, 4-8, 9-12, 13-15<sup class="footnote-ref"><a href="#fn8" id="fnref8">[8]</a></sup>. За дни 0-12 в редком режиме 91 задание и 5 929 ответов; сумма долей в задании от 0,575 до 0,931, медиана 0,91<sup class="footnote-ref"><a href="#fn9" id="fnref9">[9]</a></sup>.</p>
+<p><strong>Дни 0 и 2-12: оценка «на глаз».</strong> Доли ставила языковая модель (Claude), собиравшая день по плану <code>PLAN_DAYS_3_12.md</code>; в генераторах дней это записано прямо: «Shares are eyeball estimates (unverified)»<sup class="footnote-ref"><a href="#fn10" id="fnref10">[10]</a></sup>. На стартовом экране об этом сказано так: «Пока в игре не так много настоящих людей, поэтому распределение догадок оценивают судьи-роботы. Надеемся, скоро это изменится!»<sup class="footnote-ref"><a href="#fn11" id="fnref11">[11]</a></sup></p>
+<p><strong>День 1 (21.12): смесь двух сигналов.</strong> Для этого дня я сделал отдельное исследование<sup class="footnote-ref"><a href="#fn12" id="fnref12">[12]</a></sup>. Мы мерили то, что в психологии называют нормами категорий: как часто люди называют пример, когда им дают категорию («река», «страна»)<sup class="footnote-ref"><a href="#fn13" id="fnref13">[13]</a></sup>. Нужная величина: доля игроков, которые <em>напишут</em> ответ за 30 секунд. Известность её только ограничивает сверху: про Ангару слышали многие, а первой её вспоминают немногие.</p>
+<p>Два сигнала:</p>
+<ul>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span>: медиана месячных просмотров статьи в ru.wikipedia за 12 месяцев (поведение живых людей);</li>
+<li><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mo stretchy="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\overline{pos}</annotation></semantics></math></span>: средняя позиция ответа в 240 «свободных списках» (3 модели × 2 варианта запроса × 40 вызовов, 15 ответов в порядке припоминания; если ответа нет, позиция 16).</li>
+</ul>
+<p>Их нормируют и усредняют:</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>V</mi><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>min</mi><mo>⁡</mo></msub></mrow><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>max</mi><mo>⁡</mo></msub><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>V</mi><mi>min</mi><mo>⁡</mo></msub></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>l</mi><mo>=</mo><mfrac><mrow><mn>16</mn><mo>−</mo><mover accent="true"><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mo stretchy="true">‾</mo></mover></mrow><mn>15</mn></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>F</mi><mo>=</mo><mfrac><mrow><mi>w</mi><mo>+</mo><mi>l</mi></mrow><mn>2</mn></mfrac><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">w = \frac{\log_{10} V - \log_{10} V_{\min}}{\log_{10} V_{\max} - \log_{10} V_{\min}},\qquad l = \frac{16 - \overline{pos}}{15},\qquad F = \frac{w + l}{2},</annotation></semantics></math></span></div>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>+</mo><mi>F</mi><mtext> </mtext><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>TOP</mtext></msub><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>S</mi><mtext>MIN</mtext></msub><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>=</mo><mn>0,0005</mn><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\log_{10} s_{\text{raw}} = \log_{10} S_{\text{MIN}} + F\,\bigl(\log_{10} S_{\text{TOP}} - \log_{10} S_{\text{MIN}}\bigr),\qquad S_{\text{MIN}} = 0{,}0005,</annotation></semantics></math></span></div>
+<p>а если сумма <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext>raw</mtext></msub></mrow><annotation encoding="application/x-tex">s_{\text{raw}}</annotation></semantics></math></span> по заданию больше 0,95, все доли умножаются на <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,95</mn><mi mathvariant="normal">/</mi><mo>∑</mo><msub><mi>s</mi><mtext>raw</mtext></msub></mrow><annotation encoding="application/x-tex">0{,}95 / \sum s_{\text{raw}}</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn5" id="fnref5:1">[5:1]</a></sup>.</p>
+<p>Пример из пилота, Ангара в задании «Назовите реку России»: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo stretchy="false">(</mo><mn>3,826</mn><mo>−</mo><mn>2,910</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>4,415</mn><mo>−</mo><mn>2,910</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0,61</mn></mrow><annotation encoding="application/x-tex">w = (3{,}826 - 2{,}910) / (4{,}415 - 2{,}910) = 0{,}61</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mo stretchy="false">(</mo><mn>16</mn><mo>−</mo><mn>12,28</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>15</mn><mo>=</mo><mn>0,25</mn></mrow><annotation encoding="application/x-tex">l = (16 - 12{,}28)/15 = 0{,}25</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0,61</mn><mo>+</mo><mn>0,25</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>=</mo><mn>0,43</mn></mrow><annotation encoding="application/x-tex">F = (0{,}61 + 0{,}25)/2 = 0{,}43</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><mo>−</mo><mn>3,301</mn><mo>+</mo><mn>0,43</mn><mo>×</mo><mn>3,093</mn><mo>=</mo><mo>−</mo><mn>1,977</mn></mrow><annotation encoding="application/x-tex">\log_{10} s_{\text{raw}} = -3{,}301 + 0{,}43 \times 3{,}093 = -1{,}977</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mtext>raw</mtext></msub><mo>=</mo><mn>1,06</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">s_{\text{raw}} = 1{,}06\%</annotation></semantics></math></span>; множитель <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,95</mn><mi mathvariant="normal">/</mi><mn>1,319</mn><mo>=</mo><mn>0,720</mn></mrow><annotation encoding="application/x-tex">0{,}95 / 1{,}319 = 0{,}720</annotation></semantics></math></span>; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1,06</mn><mi mathvariant="normal">%</mi><mo>×</mo><mn>0,720</mn><mo>=</mo><mn>0,76</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">s = 1{,}06\% \times 0{,}720 = 0{,}76\%</annotation></semantics></math></span>, ступень 10<sup class="footnote-ref"><a href="#fn5" id="fnref5:2">[5:2]</a></sup>.</p>
+<p>В том же исследовании записан главный риск: оба сигнала косвенные, порядок ответов они дают надёжнее, чем абсолютные числа, а языковые модели заметно уже людей в разбросе ответов (Santurkar и др., 2023<sup class="footnote-ref"><a href="#fn14" id="fnref14">[14]</a></sup>). Похожие игры живут с той же проблемой: в Krillion редкость части заданий считают по «familiarity database», а для остальных «a combination of LLM assistance and a manual pass»<sup class="footnote-ref"><a href="#fn15" id="fnref15">[15]</a></sup>; в Wonderhop «each question comes with a list of answers and an estimate of the share of people who give each one»<sup class="footnote-ref"><a href="#fn16" id="fnref16">[16]</a></sup>.</p>
+<p><strong>Живые данные так и не подключились.</strong> В дизайне было сглаживание долей по реальным ответам, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>s</mi><mo>^</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>k</mi><mtext> </mtext><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat s = (n + k\,p)/(N + k)</annotation></semantics></math></span> с <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">k = 200</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn17" id="fnref17">[17]</a></sup>, но в первой версии этот шаг вынесли за рамки работы («<code>GET /freq</code> is out of scope»)<sup class="footnote-ref"><a href="#fn18" id="fnref18">[18]</a></sup>, и до 28.12 доли ни разу не обновлялись по ответам игроков.</p>
+<h2>3. Ответ вне списка: судья</h2>
+<p>Если ответа нет в списке (с учётом синонимов и опечаток), его оценивает судья: языковая модель за Cloudflare Worker. Сначала спрашивается быстрая модель Qwen; если она отказывает по-русски, ответ ещё раз смотрит Claude Sonnet<sup class="footnote-ref"><a href="#fn19" id="fnref19">[19]</a></sup>. Судья решает две вещи: подходит ли ответ к заданию и насколько он редкий. Вердикт сохраняется в кэш по паре «задание, нормализованный ответ»<sup class="footnote-ref"><a href="#fn20" id="fnref20">[20]</a></sup>, поэтому первая оценка становится ценой для всех, кто напишет тот же ответ.</p>
+<p><strong>До вечера 20 декабря</strong> судья сам называл долю, но не больше 2,5% (ступени 7..15). В дизайне я записал, что из этого вышло: «модель ставила ~1% всему подряд (Антимония, Шалтибарщай получали 4 000..16 000)»<sup class="footnote-ref"><a href="#fn4" id="fnref4:1">[4:1]</a></sup>.</p>
+<p><strong>С 20 декабря</strong> судья выбирает только метку редкости<sup class="footnote-ref"><a href="#fn21" id="fnref21">[21]</a></sup>. Текст в его инструкции:</p>
+<blockquote>
+<p>rarity для верного ответа вне списка: 3 большинство о нём не слышали; 2 знают многие, но назовут немногие; 1 широко известный. Сомневаешься между 2 и 3: ставь 3.<sup class="footnote-ref"><a href="#fn22" id="fnref22">[22]</a></sup></p>
+</blockquote>
+<p>Метка превращается в долю по фиксированной таблице<sup class="footnote-ref"><a href="#fn23" id="fnref23">[23]</a></sup>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Метка</th>
+<th>Доля <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span></th>
+<th>Ступень</th>
+<th>Рубли</th>
+<th>Что видел игрок</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 «широко известный»</td>
+<td>0,002</td>
+<td>13 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0016</mn><mo>≤</mo><mn>0,002</mn><mo>&lt;</mo><mn>0,0025</mn></mrow><annotation encoding="application/x-tex">0{,}0016 \le 0{,}002 &lt; 0{,}0025</annotation></semantics></math></span>)</td>
+<td>250 000</td>
+<td>«~0,2%»</td>
+</tr>
+<tr>
+<td>2 «знают многие, назовут немногие»</td>
+<td>0,0013</td>
+<td>14 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,001</mn><mo>≤</mo><mn>0,0013</mn><mo>&lt;</mo><mn>0,0016</mn></mrow><annotation encoding="application/x-tex">0{,}001 \le 0{,}0013 &lt; 0{,}0016</annotation></semantics></math></span>)</td>
+<td>500 000</td>
+<td>«~0,1%»</td>
+</tr>
+<tr>
+<td>3 «большинство не слышали»</td>
+<td>0,0005</td>
+<td>15 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0005</mn><mo>&lt;</mo><mn>0,001</mn></mrow><annotation encoding="application/x-tex">0{,}0005 &lt; 0{,}001</annotation></semantics></math></span>)</td>
+<td>1 000 000</td>
+<td>«меньше 0,1%»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Подпись под долей строит функция <code>formatShare</code>: если процент меньше 0,1, пишется «меньше 0,1%», иначе «~» и одна цифра после запятой<sup class="footnote-ref"><a href="#fn24" id="fnref24">[24]</a></sup>. Для метки 2 это <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0013</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>0,13</mn></mrow><annotation encoding="application/x-tex">0{,}0013 \times 100 = 0{,}13</annotation></semantics></math></span>, после округления «~0,1%».</p>
+<p>Логика была такая: список уже содержит все популярные ответы, значит, верный ответ вне списка почти всегда редкий, и ему положены три верхние ступени<sup class="footnote-ref"><a href="#fn23" id="fnref23:1">[23:1]</a></sup>. Две детали, важные для дальнейшего:</p>
+<ul>
+<li>судья видит названия ответов списка, но не их доли<sup class="footnote-ref"><a href="#fn22" id="fnref22:1">[22:1]</a></sup>, поэтому не может сравнить свою метку с ценой соседних ответов;</li>
+<li>пояснение судьи игрок видит только при отказе или при «С натяжкой»<sup class="footnote-ref"><a href="#fn25" id="fnref25">[25]</a></sup>; почему ответ получил 500 000, а не миллион, игра не объясняла.</li>
+</ul>
+<p>Если судья не ответил за отведённое время, ответ засчитывался на ступени 1, 100 рублей<sup class="footnote-ref"><a href="#fn26" id="fnref26">[26]</a></sup>.</p>
+<p><strong>Сколько это значило.</strong> С 20 по 28 декабря в логе 4 270 принятых ответов редкого режима, из них 1 314 вне списка: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1314</mn><mi mathvariant="normal">/</mi><mn>4270</mn><mo>=</mo><mn>30,8</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1314 / 4270 = 30{,}8\%</annotation></semantics></math></span><sup class="footnote-ref"><a href="#fn27" id="fnref27">[27]</a></sup>. Почти треть цен ставил судья. По ступеням: 13 (250 000) 116 раз, 14 (500 000) 632 раза, 15 (миллион) 562 раза, ещё 4 ответа дня 0 по старому правилу. Метка 2, «средняя», доставалась чаще всех: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>632</mn><mi mathvariant="normal">/</mi><mn>1310</mn><mo>=</mo><mn>48,2</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">632 / 1310 = 48{,}2\%</annotation></semantics></math></span> ответов вне списка.</p>
+<h2>4. Золотой ответ</h2>
+<p>У каждого задания редкого режима есть золотой ответ: редкий, но реальный, с интересным фактом. В методе 21.12 кандидат должен был не встретиться ни в одном из 240 модельных списков (по правилу трёх тогда его доля у моделей ниже <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>240</mn><mo>=</mo><mn>1,25</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">3/240 = 1{,}25\%</annotation></semantics></math></span> с уверенностью 95%<sup class="footnote-ref"><a href="#fn28" id="fnref28">[28]</a></sup>), иметь мало просмотров и попадать на ступени 13..15<sup class="footnote-ref"><a href="#fn29" id="fnref29">[29]</a></sup>.</p>
+<p>До 23 декабря деньги за золотой ответ считались по его доле, как за любой другой. Экран результатов при этом писал «А миллион давал ответ X». Из 91 золотого ответа дней 0-12 ниже 15-й ступени стоял 41 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>41</mn><mi mathvariant="normal">/</mi><mn>91</mn><mo>=</mo><mn>45</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">41/91 = 45\%</annotation></semantics></math></span>), например Кирибати (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,006</mn></mrow><annotation encoding="application/x-tex">s = 0{,}006</annotation></semantics></math></span>, ступень 11, 64 000), Конго (0,004, ступень 11), Эркюль Пуаро (0,00346, ступень 12, 125 000), Крайслер-билдинг (0,002, ступень 13, 250 000)<sup class="footnote-ref"><a href="#fn9" id="fnref9:1">[9:1]</a></sup>. Обещание и выплата расходились.</p>
+<p>Это заметили игроки, и вечером 22 декабря мы поправили: золотой ответ в редком режиме всегда приносит миллион, какова бы ни была его доля<sup class="footnote-ref"><a href="#fn30" id="fnref30">[30]</a></sup>. В девлоге за 23.12 есть благодарность: «Спасибо Дарьяне Д. сотоварищи, что мы успели поправить некоторые глупые ошибки в сегодняшнем криллионере! Теперь золотой ответ всегда приносит миллион.»<sup class="footnote-ref"><a href="#fn31" id="fnref31">[31]</a></sup></p>
+<p>У этого исправления был побочный эффект: золотые ответы с долями до 0,6% стали стоить миллион, а ответы вне списка с меткой 2 так и остались на 500 000. Отсюда два из четырёх парадоксов ниже.</p>
+<h2>5. Четыре парадокса в цифрах</h2>
+<p>Все четыре пары прислали игроки в личных сообщениях 23-28 декабря<sup class="footnote-ref"><a href="#fn32" id="fnref32">[32]</a></sup>. Даты: день 5 = 25.12, день 6 = 26.12, день 7 = 27.12.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Задание</th>
+<th>Ответ A</th>
+<th>Как оценён</th>
+<th>Рубли A, подпись</th>
+<th>Ответ B</th>
+<th>Как оценён</th>
+<th>Рубли B, подпись</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Гора или вершина (25.12)</td>
+<td>Килауэа</td>
+<td>вне списка, метка 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0013</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0013</annotation></semantics></math></span></td>
+<td>500 000, «~0,1%»</td>
+<td>Чимборасо</td>
+<td>в списке, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0008</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0008</annotation></semantics></math></span>, золотой</td>
+<td>1 000 000, «меньше 0,1%»</td>
+</tr>
+<tr>
+<td>Литературный герой (25.12)</td>
+<td>Оссиан</td>
+<td>вне списка, метка 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0013</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0013</annotation></semantics></math></span></td>
+<td>500 000, «~0,1%»</td>
+<td>Эркюль Пуаро</td>
+<td>в списке, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,00346</mn></mrow><annotation encoding="application/x-tex">s = 0{,}00346</annotation></semantics></math></span>, золотой</td>
+<td>1 000 000, «~0,3%»</td>
+</tr>
+<tr>
+<td>Река мира, кроме России (26.12)</td>
+<td>Муррей</td>
+<td>вне списка, метка 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0013</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0013</annotation></semantics></math></span></td>
+<td>500 000, «~0,1%»</td>
+<td>Конго</td>
+<td>в списке, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,004</mn></mrow><annotation encoding="application/x-tex">s = 0{,}004</annotation></semantics></math></span>, золотой</td>
+<td>1 000 000, «~0,4%»</td>
+</tr>
+<tr>
+<td>Шахматист (27.12)</td>
+<td>Шведова</td>
+<td>вне списка, метка 2, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0013</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0013</annotation></semantics></math></span></td>
+<td>500 000, «~0,1%»</td>
+<td>собственное имя игрока</td>
+<td>вне списка, метка 3, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0005</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0005</annotation></semantics></math></span></td>
+<td>1 000 000, «меньше 0,1%»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Источники: вердикты судьи из таблицы кэша (<code>judge_cache</code>, версия судьи 10)<sup class="footnote-ref"><a href="#fn33" id="fnref33">[33]</a></sup>; доли списка из файлов дней<sup class="footnote-ref"><a href="#fn9" id="fnref9:2">[9:2]</a></sup>.</p>
+<p><strong>Килауэа и Чимборасо.</strong> Судья написал про Килауэа «Это известный действующий вулкан» и поставил 2. Чимборасо в списке оценён в <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0008</mn><mo>&lt;</mo><mn>0,001</mn></mrow><annotation encoding="application/x-tex">0{,}0008 &lt; 0{,}001</annotation></semantics></math></span>, это ступень 15 и без золотого статуса. По просмотрам Википедии они близки: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1246,5</mn><mi mathvariant="normal">/</mi><mn>891</mn><mo>=</mo><mn>1,40</mn></mrow><annotation encoding="application/x-tex">1246{,}5 / 891 = 1{,}40</annotation></semantics></math></span> раза в пользу Чимборасо<sup class="footnote-ref"><a href="#fn1" id="fnref1:1">[1:1]</a></sup>.</p>
+<p><strong>Оссиан и Пуаро.</strong> Пуаро в списке оценён как <em>более</em> частый ответ, чем Оссиан у судьи: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,00346</mn><mi mathvariant="normal">/</mi><mn>0,0013</mn><mo>=</mo><mn>2,66</mn></mrow><annotation encoding="application/x-tex">0{,}00346 / 0{,}0013 = 2{,}66</annotation></semantics></math></span> раза. По доле Пуаро стоил бы 125 000 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0025</mn><mo>≤</mo><mn>0,00346</mn><mo>&lt;</mo><mn>0,004</mn></mrow><annotation encoding="application/x-tex">0{,}0025 \le 0{,}00346 &lt; 0{,}004</annotation></semantics></math></span>, ступень 12), но как золотой с 23.12 он стоил миллион. Подпись «~0,3%» под миллионом и «~0,1%» под 500 000 читалась как прямое противоречие. Просмотры: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9163</mn><mi mathvariant="normal">/</mi><mn>935</mn><mo>=</mo><mn>9,8</mn></mrow><annotation encoding="application/x-tex">9163 / 935 = 9{,}8</annotation></semantics></math></span> раза в пользу Пуаро<sup class="footnote-ref"><a href="#fn1" id="fnref1:2">[1:2]</a></sup>.</p>
+<p><strong>Муррей и Конго.</strong> Та же картина: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,004</mn><mi mathvariant="normal">/</mi><mn>0,0013</mn><mo>=</mo><mn>3,08</mn></mrow><annotation encoding="application/x-tex">0{,}004 / 0{,}0013 = 3{,}08</annotation></semantics></math></span>, по доле Конго стоило бы 64 000 (ступень 11), как золотое стоило миллион. Просмотры: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4492</mn><mi mathvariant="normal">/</mi><mn>905</mn><mo>=</mo><mn>4,96</mn></mrow><annotation encoding="application/x-tex">4492 / 905 = 4{,}96</annotation></semantics></math></span> раза в пользу Конго<sup class="footnote-ref"><a href="#fn1" id="fnref1:3">[1:3]</a></sup>.</p>
+<p><strong>Шведова и собственное имя.</strong> Оба ответа судила одна и та же модель, Qwen 3.8 Flash. Пояснения почти одинаковые («Засчитано: известный российский гроссмейстер» у Шведовой; у имени игрока то же самое после самого имени, в другом написании «известный российский шахматист»), а метки разные: 2 и 3<sup class="footnote-ref"><a href="#fn33" id="fnref33:1">[33:1]</a></sup>. Принять лишний ответ, на мой взгляд, не страшно. Неприятно другое: пояснение никак не объясняет цену, а игрок его и не видел (раздел 3).</p>
+<p>Для честности обратная сторона: на тех же заданиях список ставил на ступень 15 много ответов, которые знает далеко не каждый (в реках мира 19 из 73, например Западный Буг и Тиса с <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0,0008</mn></mrow><annotation encoding="application/x-tex">s = 0{,}0008</annotation></semantics></math></span>; в горах 12 из 63; в шахматистах 14 из 66)<sup class="footnote-ref"><a href="#fn9" id="fnref9:3">[9:3]</a></sup>. То есть ответ из списка «уровня Муррея» мог стоить миллион просто потому, что попал в список, а сам Муррей, не попав, стоил 500 000.</p>
+<h2>6. Почему так вышло</h2>
+<p><strong>6.1. Две шкалы, которые не видят друг друга.</strong> Доли списка ставились заранее и доходили до 0,03%; на ступени 15 оказались <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1320</mn><mi mathvariant="normal">/</mi><mn>5929</mn><mo>=</mo><mn>22,3</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">1320 / 5929 = 22{,}3\%</annotation></semantics></math></span> всех ответов списка<sup class="footnote-ref"><a href="#fn9" id="fnref9:4">[9:4]</a></sup>. Судья же выбирал из трёх фиксированных чисел и не видел долей списка<sup class="footnote-ref"><a href="#fn22" id="fnref22:2">[22:2]</a></sup>. Ответ вне списка поэтому сравнивался с ответами списка только через деньги, и сравнение часто было не в его пользу.</p>
+<p><strong>6.2. Судья мерил известность, а игре нужна вероятность написать.</strong> Формулировки меток («не слышали», «знают многие, но назовут немногие», «широко известный») описывают, насколько человек знает объект. Игре нужна доля людей, которые за 30 секунд <em>напишут</em> этот ответ<sup class="footnote-ref"><a href="#fn13" id="fnref13:1">[13:1]</a></sup>. Килауэа «известный действующий вулкан», и судья честно поставил 2, но как часто его напишут в задании про горы, из этой метки не следует.</p>
+<p><strong>6.3. Самая частая метка была средней.</strong> Несмотря на «сомневаешься, ставь 3», по всем 1 238 верным ответам вне списка в кэше: метка 1 у 106 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>106</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>8,6</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">106/1238 = 8{,}6\%</annotation></semantics></math></span>), метка 2 у 578 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>578</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>46,7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">578/1238 = 46{,}7\%</annotation></semantics></math></span>), метка 3 у 554 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>554</mn><mi mathvariant="normal">/</mi><mn>1238</mn><mo>=</mo><mn>44,7</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">554/1238 = 44{,}7\%</annotation></semantics></math></span>)<sup class="footnote-ref"><a href="#fn33" id="fnref33:2">[33:2]</a></sup>. Разница между 2 и 3 стоила игроку 500 000.</p>
+<p>Метки зависели и от того, какая модель судила. У быстрой Qwen 3.8 Flash метка 2 стоит у 500 из 922 ответов (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi mathvariant="normal">/</mi><mn>922</mn><mo>=</mo><mn>54,2</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">500/922 = 54{,}2\%</annotation></semantics></math></span>), у Claude Sonnet метка 3 у 223 из 308 (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>223</mn><mi mathvariant="normal">/</mi><mn>308</mn><mo>=</mo><mn>72,4</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">223/308 = 72{,}4\%</annotation></semantics></math></span>)<sup class="footnote-ref"><a href="#fn33" id="fnref33:3">[33:3]</a></sup>. Сравнивать в лоб нельзя: Sonnet видит только ответы, которые Qwen сначала отклонил, а это скорее редкие ответы<sup class="footnote-ref"><a href="#fn19" id="fnref19:1">[19:1]</a></sup>. Но и случайностью разницу назвать трудно.</p>
+<p><strong>6.4. Метки редкости никто не проверял.</strong> Оценка судьи 22.12 проверяла только «засчитан или нет»: в файлах проверки есть поля <code>valid</code> и <code>canonical</code>, полей про редкость нет<sup class="footnote-ref"><a href="#fn34" id="fnref34">[34]</a></sup>. Сколько раз судья ставил 2 там, где было бы честно 3, мы не знаем.</p>
+<p><strong>6.5. Исправление золотого ответа сдвинуло точку отсчёта.</strong> После 23.12 миллион стали давать золотым ответам с долями до 0,6% (Кирибати), а ответ вне списка с долей 0,13% остался на 500 000 (раздел 4).</p>
+<p><strong>6.6. Подписи обнажали противоречие.</strong> Игрок видел «~0,1%» под 500 000 и «~0,4%» под миллионом на одном экране<sup class="footnote-ref"><a href="#fn24" id="fnref24:1">[24:1]</a></sup>. До исправления золотого ответа было наоборот: «А миллион давал ответ X», а за X платили 64 000.</p>
+<p><strong>6.7. Живых данных слишком мало, чтобы поправить верх лестницы.</strong> В логе 226 браузеров за 9 дней; одно задание редкого режима видело в медиане 54 разных браузера (максимум 138)<sup class="footnote-ref"><a href="#fn27" id="fnref27:1">[27:1]</a></sup>. Ответ с долей 0,1% среди 54 игроков встретится в среднем <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mo>×</mo><mn>0,001</mn><mo>=</mo><mn>0,054</mn></mrow><annotation encoding="application/x-tex">54 \times 0{,}001 = 0{,}054</annotation></semantics></math></span> раза. Если ответ не встретился ни разу, по правилу трёх его доля ниже <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>54</mn><mo>=</mo><mn>5,6</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">3/54 = 5{,}6\%</annotation></semantics></math></span> с уверенностью 95%<sup class="footnote-ref"><a href="#fn28" id="fnref28:1">[28:1]</a></sup>, то есть самое большее ступень 7. Отличить ступень 14 от 15 по живым ответам можно только на тысячах игроков в задании.</p>
+<p><strong>6.8. «Вне списка» значит две разные вещи.</strong> Ответ мог оказаться вне списка, потому что он действительно редкий, или потому что список его пропустил. Пилот 21.12 нашёл пример второго: Гана есть в 237 из 240 модельных списков стран Африки, а в нашем списке её не было; судья выдал бы за неё 250 000..1 000 000<sup class="footnote-ref"><a href="#fn5" id="fnref5:3">[5:3]</a></sup>. Судья не знал, какой из двух случаев перед ним.</p>
+<h2>7. Что было догадкой</h2>
+<p>Честно перечисляю, какие числа и решения не опирались на измерения:</p>
+<ol>
+<li>Доли ответов списка во всех днях, кроме 21.12: оценка модели «на глаз»<sup class="footnote-ref"><a href="#fn10" id="fnref10:1">[10:1]</a></sup>.</li>
+<li>Три числа для меток судьи (0,002, 0,0013, 0,0005): выбраны так, чтобы попасть внутрь ступеней 13, 14, 15<sup class="footnote-ref"><a href="#fn23" id="fnref23:2">[23:2]</a></sup>; данных за ними нет.</li>
+<li>Формулировки меток и правило «сомневаешься, ставь 3»<sup class="footnote-ref"><a href="#fn22" id="fnref22:3">[22:3]</a></sup>; их не проверяли на размеченных примерах<sup class="footnote-ref"><a href="#fn34" id="fnref34:1">[34:1]</a></sup>.</li>
+<li>В методе 21.12: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>MIN</mtext></msub><mo>=</mo><mn>0,0005</mn></mrow><annotation encoding="application/x-tex">S_{\text{MIN}} = 0{,}0005</annotation></semantics></math></span> и <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>TOP</mtext></msub></mrow><annotation encoding="application/x-tex">S_{\text{TOP}}</annotation></semantics></math></span> из оценки «на глаз», а также потолок суммы 0,95<sup class="footnote-ref"><a href="#fn5" id="fnref5:4">[5:4]</a></sup>.</li>
+<li>Предположение «список содержит все популярные ответы»: пилот с Ганой показал, что это не всегда так<sup class="footnote-ref"><a href="#fn5" id="fnref5:5">[5:5]</a></sup>.</li>
+<li>Сама лестница (шаг <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>0,2</mn></msup></mrow><annotation encoding="application/x-tex">10^{0{,}2}</annotation></semantics></math></span> и суммы из телевизионной игры): игровое решение<sup class="footnote-ref"><a href="#fn4" id="fnref4:2">[4:2]</a></sup>. Оно делает деньги очень чувствительными к ошибке в доле (раздел 1).</li>
+</ol>
+<p>Честно, эту часть я додумываю, но: в логе есть и мои тестовые партии, и партии агентов, которые проверяли игру; какую долю из 4 270 ответов они составляют, я не считал.</p>
+<h2>Как стало (с 29 декабря)</h2>
+<p>Принцип, с которым мы садились править: лучше дать миллион за не очень редкий ответ, чем не дать миллион за редкий. Верность ответа судья проверяет так же щедро, как раньше: принять лишний ответ дешевле, чем обидеть игрока, который вспомнил настоящую редкость.</p>
+<h2>8. Новая шкала для ответов вне списка</h2>
+<p>Вместо трёх меток судья теперь ставит один флажок, «общеизвестный» (<code>famous</code>). Текст в его инструкции<sup class="footnote-ref"><a href="#fn35" id="fnref35">[35]</a></sup>:</p>
+<blockquote>
+<p>famous для верного ответа вне списка: true, только если этот ответ известнее хотя бы половины уже известных ответов ниже. Список и так содержит все популярные ответы, поэтому ответ вне него почти всегда редкий. Сомневаешься: false.</p>
+</blockquote>
+<p>«Ниже» здесь означает список ответов задания, который судья видит в той же инструкции. Цена верного ответа вне списка с дня 9 (29.12)<sup class="footnote-ref"><a href="#fn36" id="fnref36">[36]</a></sup>:</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>рубли</mtext><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>500</mn><mtext> </mtext><mn>000</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>если судья счёл ответ общеизвестным</mtext><mo separator="true">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>во всех остальных случаях</mtext><mi mathvariant="normal">.</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\text{рубли} = \begin{cases} 500\,000, &amp; \text{если судья счёл ответ общеизвестным},\\ 1\,000\,000 &amp; \text{во всех остальных случаях}. \end{cases}</annotation></semantics></math></span></div>
+<p>Ступени 13 (250 000) для нового ответа больше нет. В коде это порог: судья присылает долю 0,002 для общеизвестного ответа и 0,0005 для остальных<sup class="footnote-ref"><a href="#fn35" id="fnref35:1">[35:1]</a></sup>, игра сравнивает её с 0,0015: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,002</mn><mo>&gt;</mo><mn>0,0015</mn></mrow><annotation encoding="application/x-tex">0{,}002 &gt; 0{,}0015</annotation></semantics></math></span> даёт ступень 14, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0,0005</mn><mo>≤</mo><mn>0,0015</mn></mrow><annotation encoding="application/x-tex">0{,}0005 \le 0{,}0015</annotation></semantics></math></span> даёт ступень 15<sup class="footnote-ref"><a href="#fn36" id="fnref36:1">[36:1]</a></sup>.</p>
+<p><strong>Сколько это меняет в среднем.</strong> Возьмём 1 238 старых вердиктов из раздела 6.3 и представим, что метка 1 стала «общеизвестным», а метки 2 и 3 нет. Средняя выплата за верный ответ вне списка была</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>106</mn><mo>×</mo><mn>250</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>578</mn><mo>×</mo><mn>500</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>554</mn><mo>×</mo><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>=</mo><mfrac><mrow><mn>869</mn><mtext> </mtext><mn>500</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>≈</mo><mn>702</mn><mtext> </mtext><mn>000</mn><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\frac{106 \times 250\,000 + 578 \times 500\,000 + 554 \times 1\,000\,000}{1238} = \frac{869\,500\,000}{1238} \approx 702\,000,</annotation></semantics></math></span></div>
+<p>а стала бы</p>
+<div class="math"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>106</mn><mo>×</mo><mn>500</mn><mtext> </mtext><mn>000</mn><mo>+</mo><mn>1132</mn><mo>×</mo><mn>1</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mtext> </mtext><mn>185</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn></mrow><mn>1238</mn></mfrac><mo>≈</mo><mn>957</mn><mtext> </mtext><mn>000.</mn></mrow><annotation encoding="application/x-tex">\frac{106 \times 500\,000 + 1132 \times 1\,000\,000}{1238} = \frac{1\,185\,000\,000}{1238} \approx 957\,000.</annotation></semantics></math></span></div>
+<p>Это прикидка: соответствие «метка 1 = общеизвестный» я предположил, заново эти ответы судья не оценивал.</p>
+<p><strong>Первые живые цифры.</strong> К 15:36 по Лондону 29 декабря новый судья оценил 92 разных верных ответа вне списка в «Самом редком» дня 9 и ни один не счёл общеизвестным: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi mathvariant="normal">/</mi><mn>92</mn></mrow><annotation encoding="application/x-tex">0/92</annotation></semantics></math></span>, все 92 стоят миллион<sup class="footnote-ref"><a href="#fn37" id="fnref37">[37]</a></sup>. За те же часы в «Самом редком» дня 9 записано 429 ответов из 54 браузеров<sup class="footnote-ref"><a href="#fn38" id="fnref38">[38]</a></sup>. Возможно, судья стал слишком добрым. По нашему принципу это допустимая ошибка, но мы будем следить.</p>
+<p><strong>Парадоксы из раздела 5.</strong> Килауэа после выкладки судья оценил заново и не счёл общеизвестным (доля 0,0005)<sup class="footnote-ref"><a href="#fn39" id="fnref39">[39]</a></sup>; в новый день такой ответ стоил бы миллион, как Чимборасо. Результаты 25-27 декабря мы не пересчитываем (раздел 11).</p>
+<p><strong>Почему с дня 9.</strong> Новую шкалу мы включили с началом нового игрового дня, чтобы в один день у разных игроков не было разных правил. В днях 0-8 игра по-прежнему переводит долю от судьи в ступень по таблице из раздела 1<sup class="footnote-ref"><a href="#fn36" id="fnref36:2">[36:2]</a></sup>. Судья там уже новый, поэтому обычный новый ответ (0,0005) и в архиве стоит миллион, а общеизвестный (0,002) стоит 250 000, ступень 13.</p>
+<h2>9. Пояснения судьи больше не подсказывают</h2>
+<p>Игроки прислали несколько случаев, когда пояснение судьи называло правильный ответ: на «Жаботинского» в задании про псевдонимы судья написал его псевдоним, на «Гвинею» в задании про страны Америки назвал подходящую страну<sup class="footnote-ref"><a href="#fn40" id="fnref40">[40]</a></sup>. Следующей попыткой подсказку можно было просто вписать.</p>
+<p>Что поменяли:</p>
+<ol>
+<li><strong>Правила в инструкции судьи.</strong> Пояснение до 12 слов; объяснять только, подходит ли ответ под условие; не называть никакой другой ответ, ни настоящее имя, ни псевдоним; не писать о редкости и известности; при натяжке начинать с «С натяжкой:» и называть только причину<sup class="footnote-ref"><a href="#fn35" id="fnref35:2">[35:2]</a></sup>.</li>
+<li><strong>Фильтр после судьи.</strong> Если пояснение всё же содержит ответ из списка задания или слова о редкости («редк», «известн», «популярн», «мало кто»), игрок вместо него видит «Не подходит под условие задания» или «С натяжкой: засчитано». Ответы списка ищутся так: формы от 4 букв целым словом, однословные формы от 6 букв по основе без двух последних букв. Собственный ответ игрока фильтр не трогает<sup class="footnote-ref"><a href="#fn41" id="fnref41">[41]</a></sup>.</li>
+<li><strong>Заготовленные пояснения отказов в днях 9-12 переписаны</strong>, например «это название мультфильма; назовите героя» вместо имени героя и «страна Азии» вместо названия страны<sup class="footnote-ref"><a href="#fn42" id="fnref42">[42]</a></sup>. Дни 0-8 так же тщательно ещё не проверены.</li>
+</ol>
+<p>Проверка после выкладки: на «гвинея» игрок теперь видит «Не подходит под условие задания» (сработал фильтр), на «жаботинский» судья пишет «Это настоящая фамилия писателя, а не псевдоним», без самого псевдонима<sup class="footnote-ref"><a href="#fn39" id="fnref39:1">[39:1]</a></sup>.</p>
+<h2>10. Видно, откуда сумма</h2>
+<ul>
+<li><strong>Карточка ответа</strong> в «Самом редком» объясняет сумму<sup class="footnote-ref"><a href="#fn43" id="fnref43">[43]</a></sup>. Для золотого ответа: «Это золотой ответ задания: он всегда приносит миллион». Для ответа из списка дешевле миллиона: «Миллион дают ответы, которые называют реже 0,1% игроков, и золотой ответ». Для нового ответа: «Этого ответа нет в нашем списке, судья его засчитал. Новые верные ответы приносят миллион» или «Этого ответа нет в нашем списке, но судья счёл его общеизвестным: полмиллиона».</li>
+<li><strong>Таблица после игры.</strong> У ответов вне списка в колонке доли теперь стоит «новый» вместо «~0,1%»: число от судьи было меткой, и показывать его как измеренную долю было неправильно<sup class="footnote-ref"><a href="#fn44" id="fnref44">[44]</a></sup>.</li>
+<li><strong>«Сколько давали ответы из нашего списка».</strong> После игры этот блок раскрывается: для каждого задания все суммы сверху вниз, по три ответа на каждую (золотой и самые частые первыми), и строка про любой другой ответ<sup class="footnote-ref"><a href="#fn45" id="fnref45">[45]</a></sup>. Так можно посмотреть, сколько дал бы другой ответ: об этом просил Денис Потехин.</li>
+<li><strong>Куда писать про судью.</strong> Там же ссылки на Telegram: @abimangulov и @ai_mangulov<sup class="footnote-ref"><a href="#fn44" id="fnref44:1">[44:1]</a></sup>.</li>
+</ul>
+<h2>11. Что не поменяли</h2>
+<ul>
+<li><strong>Щедрость проверки.</strong> Ответ, который судья не может проверить (например, малоизвестный человек), по-прежнему скорее засчитается.</li>
+<li><strong>Прошлые результаты.</strong> Мы их не пересчитываем. Простите тех, кому досталось 500 000 за ответ, который стоил миллион<sup class="footnote-ref"><a href="#fn46" id="fnref46">[46]</a></sup>.</li>
+<li><strong>Доли ответов из списка.</strong> Они остаются оценкой «на глаз» (раздел 2); живые ответы в них пока не подмешиваются (раздел 6.7).</li>
+<li><strong>Идеи игроков в очереди:</strong> сверять известность с внешней статистикой (просмотры Википедии, Google Trends), добавить модель, лучше знающую русские реалии, научить генераторы списков называть сложные ответы<sup class="footnote-ref"><a href="#fn32" id="fnref32:1">[32:1]</a></sup>.</li>
+</ul>
+<h2>12. Что пока догадка</h2>
+<ol>
+<li>Правило «известнее половины ответов списка» и порог 0,0015 никто не проверял на размеченных примерах.</li>
+<li>Ноль общеизвестных из 92 может значить, что флажок почти никогда не срабатывает. Тогда 500 000 за новый ответ фактически исчезнут. По принципу «лучше переплатить» мы готовы с этим жить, но проверим на большем числе ответов.</li>
+</ol>
+<h2>Спасибо</h2>
+<p>Спасибо Моте Гомону, Денису Потехину, Вадиму Молдавскому, Аскару Заитову и всем, кто писал нам про судью: многие примеры в этой статье прислали вы. И спасибо Дарьяне Д. с товарищами за историю с золотым ответом (раздел 4).</p>
+<h2>Источники</h2>
+<section class="footnotes"><ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>Просмотры ru.wikipedia, агент <code>user</code>, помесячно с декабря 2025 по ноябрь 2026, Wikimedia REST API, запрос вида <code>https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ru.wikipedia/all-access/user/&lt;статья&gt;/monthly/20251201/20261130</code>, выгружено 2026-12-28. Медиана по 12 месяцам: Килауэа 891, Чимборасо 1 246,5, Оссиан 935, Эркюль_Пуаро 9 163, Муррей_(река) 905, Конго_(река) 4 492. Просмотры меряют интерес к статье; вероятность написать ответ они задают только косвенно. <a href="#fnref1" class="footnote-backref">↩︎</a> <a href="#fnref1:1" class="footnote-backref">↩︎</a> <a href="#fnref1:2" class="footnote-backref">↩︎</a> <a href="#fnref1:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>«Кто хочет стать миллионером?», ru.wikipedia, раздел «Правила игры», таблица «Сумма выигрыша за правильный ответ с 1 октября 1999 по 13 августа 2005 года», https://ru.wikipedia.org/wiki/Кто_хочет_стать_миллионером%3F (прочитано 2026-12-28). <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn3" class="footnote-item"><p>«Who Wants to Be a Millionaire? (British game show)», en.wikipedia, https://en.wikipedia.org/wiki/Who_Wants_to_Be_a_Millionaire%3F_(British_game_show) (по <code>docs/DESIGN.md</code> § 3.1). <a href="#fnref3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn4" class="footnote-item"><p><code>rare-answer-game/docs/DESIGN.md</code> § 3.2 (лестница, таблица ступеней, решение 2026-12-20 про ответы вне списка). <a href="#fnref4" class="footnote-backref">↩︎</a> <a href="#fnref4:1" class="footnote-backref">↩︎</a> <a href="#fnref4:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn5" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> § 4а (процедура, пример с Ангарой, поправка про Гану). <a href="#fnref5" class="footnote-backref">↩︎</a> <a href="#fnref5:1" class="footnote-backref">↩︎</a> <a href="#fnref5:2" class="footnote-backref">↩︎</a> <a href="#fnref5:3" class="footnote-backref">↩︎</a> <a href="#fnref5:4" class="footnote-backref">↩︎</a> <a href="#fnref5:5" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn6" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L95-L97" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:95-97</code></a>, константа <code>RARE_FLOORS</code>. <a href="#fnref6" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn7" class="footnote-item"><p><code>rare-answer-game/docs/BUILD_SPEC.md</code>, схема файла дня. <a href="#fnref7" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn8" class="footnote-item"><p><code>rare-answer-game/scripts/verify_day.py:9-12, 30-31</code> (полосы ступеней и <code>SUM_CAP = 0.95</code>). <a href="#fnref8" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn9" class="footnote-item"><p>Файлы дней 0-12, <a href="https://github.com/ImangulovA/imangulov-games/tree/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/public/games/krillioner" target="_blank" rel="noopener"><code>imangulov-games/public/games/krillioner/day0.json</code>..<code>day12.json</code></a>; подсчёт ступеней по таблице <code>RARE_FLOORS</code>. <a href="#fnref9" class="footnote-backref">↩︎</a> <a href="#fnref9:1" class="footnote-backref">↩︎</a> <a href="#fnref9:2" class="footnote-backref">↩︎</a> <a href="#fnref9:3" class="footnote-backref">↩︎</a> <a href="#fnref9:4" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn10" class="footnote-item"><p>Докстринги <code>rare-answer-game/scripts/gen_day2.py</code>..<code>gen_day12.py</code> («Shares are eyeball estimates (unverified), as on days 0-2») и <code>gen_day01.py</code>; план <code>rare-answer-game/docs/PLAN_DAYS_3_12.md</code>. <a href="#fnref10" class="footnote-backref">↩︎</a> <a href="#fnref10:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn11" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Krillioner.tsx#L88" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Krillioner.tsx:88</code></a>. <a href="#fnref11" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn12" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> (внутренний документ); применение к дню 1: коммит <a href="https://github.com/ImangulovA/imangulov-games/commit/73ebe2b" target="_blank" rel="noopener"><code>73ebe2b</code></a> (2026-12-21), «Shares re-set from 240 free lists per prompt (3 models) blended with ru.wikipedia pageviews». <a href="#fnref12" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn13" class="footnote-item"><p>Там же, § 1; нормы категорий: Battig &amp; Montague (1969), Van Overschelde, Rawson &amp; Dunlosky (2004), Journal of Memory and Language 50(3): 289-335. <a href="#fnref13" class="footnote-backref">↩︎</a> <a href="#fnref13:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn14" class="footnote-item"><p>S. Santurkar, E. Durmus, F. Ladhak, C. Lee, P. Liang, T. Hashimoto. Whose Opinions Do Language Models Reflect? 2023. https://arxiv.org/abs/2303.17548 <a href="#fnref14" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn15" class="footnote-item"><p>Krillion FAQ, https://krillion.io/faq (прочитано 2026-12-28). <a href="#fnref15" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn16" class="footnote-item"><p>Wonderhop, How to play, https://wonderhop.io/how-to-play/en (прочитано 2026-12-28). <a href="#fnref16" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn17" class="footnote-item"><p><code>rare-answer-game/docs/DESIGN.md</code> § 5.6. <a href="#fnref17" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn18" class="footnote-item"><p><code>rare-answer-game/docs/BUILD_SPEC.md</code>, раздел про объём работ; в коде Worker <code>krillioner-judge/src/index.ts</code> маршрута <code>/freq</code> нет. <a href="#fnref18" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn19" class="footnote-item"><p><code>krillioner-judge/src/llm.ts</code> (основная модель <code>qwen/qwen3.8-flash</code>, запасная <code>qwen/qwen3.7-flash</code>, эскалация <code>anthropic/claude-sonnet-5.6</code>) и <code>krillioner-judge/src/index.ts</code> (эскалация отказов на русском) (код судьи, не опубликован). <a href="#fnref19" class="footnote-backref">↩︎</a> <a href="#fnref19:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn20" class="footnote-item"><p><code>krillioner-judge/src/index.ts:91-99</code> (поиск в <code>judge_cache</code> по заданию, ключу ответа и <code>JUDGE_V</code>), <code>:135</code> (запись) (код судьи, не опубликован). <a href="#fnref20" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn21" class="footnote-item"><p>Коммит <a href="https://github.com/ImangulovA/imangulov-games/commit/54ff90f" target="_blank" rel="noopener"><code>54ff90f</code></a> (2026-12-20 21:20 UTC): ответы вне списка на 250 000..1 000 000 «instead of guessing a share capped at 2.5%». <a href="#fnref21" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn22" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:41-42</code> (русская инструкция судьи, версия 10 от 2026-12-22); в инструкцию передаются названия ответов списка без долей (код судьи, не опубликован). <a href="#fnref22" class="footnote-backref">↩︎</a> <a href="#fnref22:1" class="footnote-backref">↩︎</a> <a href="#fnref22:2" class="footnote-backref">↩︎</a> <a href="#fnref22:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn23" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:4-9</code> версии 10 (<code>RARITY_SHARE = {1: 0.002, 2: 0.0013, 3: 0.0005}</code> и комментарий от 2026-12-20) (код судьи, не опубликован); <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L53" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:53</code></a>, <code>NEW_ANSWER_CAP = 0.002</code>. <a href="#fnref23" class="footnote-backref">↩︎</a> <a href="#fnref23:1" class="footnote-backref">↩︎</a> <a href="#fnref23:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn24" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L999" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:999</code></a>, функции <code>formatShare</code> и <code>shortShare</code>. <a href="#fnref24" class="footnote-backref">↩︎</a> <a href="#fnref24:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn25" class="footnote-item"><p><code>krillioner-judge/src/index.ts:40</code>, функция <code>playerReason</code> (код судьи, не опубликован). <a href="#fnref25" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn26" class="footnote-item"><p><code>krillioner-judge/src/index.ts:104</code> (<code>share: 0.5, source: &quot;fallback&quot;</code>) (код судьи, не опубликован) и <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L757" target="_blank" rel="noopener"><code>scoreAccepted</code> в <code>imangulov-games/src/lib/games/krillioner.ts</code></a> (fallback = ступень 1). <a href="#fnref26" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn27" class="footnote-item"><p>Таблица <code>answer_log</code> базы D1 <code>krillioner</code>, редкий режим, принятые ответы, 2026-12-20 13:12..2026-12-28 22:50 UTC (выборка 2026-12-28, только чтение). <code>client_id</code> считает браузеры: один человек с двух устройств считается дважды. <a href="#fnref27" class="footnote-backref">↩︎</a> <a href="#fnref27:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn28" class="footnote-item"><p>Rule of three (statistics), en.wikipedia: «the interval from 0 to 3/n is a 95% confidence interval for the rate of occurrences in the population», https://en.wikipedia.org/wiki/Rule_of_three_(statistics) (прочитано 2026-12-28). <a href="#fnref28" class="footnote-backref">↩︎</a> <a href="#fnref28:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn29" class="footnote-item"><p><code>rare-answer-game/research/rarity_methods_2026-12-21.md</code> § 4б. <a href="#fnref29" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn30" class="footnote-item"><p>Коммит <a href="https://github.com/ImangulovA/imangulov-games/commit/613f58b" target="_blank" rel="noopener"><code>613f58b</code></a> (2026-12-22 23:39 UTC): «The reveal promised &quot;А миллион давал ответ X&quot;, but money came from the share alone, so e.g. Chrysler Building (s=0.002) paid 250 000»; функция <code>scoreAccepted</code> («The golden answer always wins the million in the rare mode, whatever its share»). <a href="#fnref30" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn31" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/news.ts#L57" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/news.ts:57</code></a>, запись <code>krillioner-golden-million-thanks</code> от 2026-12-23; страница <a href="https://imangulov.uk/devlog" target="_blank" rel="noopener">imangulov.uk/devlog</a>. <a href="#fnref31" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn32" class="footnote-item"><p>Личные сообщения игроков в Telegram 23-28 декабря, сводка <code>rare-answer-game/research/feedback_tg_dms_2026-12-23_28.md</code> § 1 (внутренний файл). <a href="#fnref32" class="footnote-backref">↩︎</a> <a href="#fnref32:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn33" class="footnote-item"><p>Таблица <code>judge_cache</code> базы D1 <code>krillioner</code>, <code>judge_v = 10</code>, русские задания редкого режима (выборка 2026-12-28, только чтение): 1 988 строк, 1 238 верных ответов вне списка. <a href="#fnref33" class="footnote-backref">↩︎</a> <a href="#fnref33:1" class="footnote-backref">↩︎</a> <a href="#fnref33:2" class="footnote-backref">↩︎</a> <a href="#fnref33:3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn34" class="footnote-item"><p><code>rare-answer-game/research/judge_prompt_eval_2026-12-22.md</code> и файлы <code>judge_eval*.json</code> (поля <code>pid</code>, <code>ans</code>, <code>exp</code>, <code>valid</code>, <code>canonical</code>, <code>reason</code>). <a href="#fnref34" class="footnote-backref">↩︎</a> <a href="#fnref34:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn35" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:9-12</code> (<code>FAMOUS_SHARE = 0.002</code>, <code>PLAIN_SHARE = 0.0005</code>) и <code>:44-54</code> (русская инструкция, версия 11 от 2026-12-28) (код судьи, не опубликован). <a href="#fnref35" class="footnote-backref">↩︎</a> <a href="#fnref35:1" class="footnote-backref">↩︎</a> <a href="#fnref35:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn36" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L53-L90" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/krillioner.ts:53-90</code></a>: <code>NEW_ANSWER_CAP</code>, <code>KIND_SCALE_DAY = 9</code>, <code>FAMOUS_SHARE = 0.0015</code>, функция <code>newAnswerStep</code>; коммит <a href="https://github.com/ImangulovA/imangulov-games/commit/e5eb627" target="_blank" rel="noopener"><code>e5eb627</code></a>. <a href="#fnref36" class="footnote-backref">↩︎</a> <a href="#fnref36:1" class="footnote-backref">↩︎</a> <a href="#fnref36:2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn37" class="footnote-item"><p>Таблица <code>judge_cache</code> базы D1 <code>krillioner</code>, <code>judge_v = 11</code>, задания <code>d9r*</code>, верные ответы, которых нет в списке файла дня 9 (выборка 2026-12-29 15:36 по Лондону, только чтение): 92 строки, у всех доля 0,0005. <a href="#fnref37" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn38" class="footnote-item"><p>Таблица <code>answer_log</code> базы D1 <code>krillioner</code>, задания <code>d9r*</code> (та же выборка): 429 строк, 54 разных <code>client_id</code>. <a href="#fnref38" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn39" class="footnote-item"><p>Запросы к судье версии 11 сразу после выкладки, 2026-12-28: задание d5r6 «килауэа» (доля 0,0005), d4r4 «жаботинский», d7r2 «гвинея». <a href="#fnref39" class="footnote-backref">↩︎</a> <a href="#fnref39:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn40" class="footnote-item"><p>Там же, § 2 (сводка <code>feedback_tg_dms_2026-12-23_28.md</code>, внутренний файл). <a href="#fnref40" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn41" class="footnote-item"><p><code>krillioner-judge/src/judge.ts:158-188</code>, <code>RARITY_WORDS</code> и функция <code>safeReason</code> (код судьи, не опубликован). <a href="#fnref41" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn42" class="footnote-item"><p>Коммит <a href="https://github.com/ImangulovA/imangulov-games/commit/0d342c1" target="_blank" rel="noopener"><code>0d342c1</code></a> (2026-12-28): «stop reject reasons in days 9-12 from naming valid answers». <a href="#fnref42" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn43" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Play.tsx#L62-L66" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Play.tsx:62-66</code></a> (тексты) и <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Play.tsx#L216-L232" target="_blank" rel="noopener"><code>:216-232</code></a> (выбор строки). <a href="#fnref43" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn44" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L240" target="_blank" rel="noopener"><code>imangulov-games/src/components/games/krillioner/Finish.tsx:240</code></a> («новый») и <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L102" target="_blank" rel="noopener"><code>:102</code></a> (ссылки на Telegram). <a href="#fnref44" class="footnote-backref">↩︎</a> <a href="#fnref44:1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn45" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/krillioner.ts#L662" target="_blank" rel="noopener"><code>paidTiers</code> в <code>imangulov-games/src/lib/games/krillioner.ts:662</code></a> и <a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/components/games/krillioner/Finish.tsx#L291" target="_blank" rel="noopener"><code>Finish.tsx:291</code></a> (блок после игры). <a href="#fnref45" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn46" class="footnote-item"><p><a href="https://github.com/ImangulovA/imangulov-games/blob/3aef01c4f1a5d8ac123982a66fc797cfb74bf1b5/src/lib/games/news.ts#L36" target="_blank" rel="noopener"><code>imangulov-games/src/lib/games/news.ts:36</code></a>, запись <code>krillioner-kind-judge</code> от 2026-12-29; страница <a href="https://imangulov.uk/devlog" target="_blank" rel="noopener">imangulov.uk/devlog</a>. <a href="#fnref46" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+</main>
+<footer><div class="wrap">Amal Imangulov · 2026 · <a href="/krillioner">imangulov.uk/krillioner</a></div></footer>
+</body>
+</html>
