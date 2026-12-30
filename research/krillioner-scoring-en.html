@@ -14,9 +14,15 @@
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:17px}
 a{color:var(--accent)}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--border);padding:40px 0 28px}
-.nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-bottom:22px}
-.nav a{text-decoration:none}
+header{border-bottom:1px solid var(--border);padding:28px 0 28px}
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:6px 18px;font-size:14px;min-height:52px;padding-top:6px;padding-bottom:6px}
+.nav a{text-decoration:none;white-space:nowrap}
+.nav .short{display:none}
+@media (max-width:520px){.nav .full{display:none}.nav .short{display:inline}.nav{gap:6px 16px}}
+.nav .play{margin-left:auto;background:var(--accent);color:#fff;font-weight:600;padding:7px 14px;border-radius:999px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.nav .play{color:#0a0e1a}}
+.nav .play:hover{filter:brightness(1.08)}
 h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0}
 .dateline{color:var(--dim);margin:12px 0 0;font-size:15px}
 main{padding:12px 0 64px}
@@ -43,8 +49,8 @@ footer{border-top:1px solid var(--border);color:var(--dim);font-size:13px;paddin
 </style>
 </head>
 <body>
+<div class="topbar"><nav class="nav wrap"><a href="/research/" aria-label="← Research"><span class="full">← Research</span><span class="short">←</span></a><a href="krillioner-scoring.html" hreflang="ru" aria-label="Читать по-русски"><span class="full">Читать по-русски</span><span class="short">RU</span></a><a class="play" href="/krillioner">Play Krillioner</a></nav></div>
 <header><div class="wrap">
-<nav class="nav"><a href="/research/">← Research</a><a href="krillioner-scoring.html" hreflang="ru">Читать по-русски</a><a href="/krillioner">Play Krillioner</a></nav>
 <h1>Why Kilauea paid £500,000 and Chimborazo a million: how Krillioner priced rarity, and what we changed</h1>
 <p class="dateline">29 December 2026. Sections 1-7: how it worked until 28 December; sections 8-12: what changed on 29 December.</p>
 </div></header>
